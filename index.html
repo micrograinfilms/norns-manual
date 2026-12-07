@@ -188,7 +188,7 @@ mark{background:color-mix(in srgb,var(--amber) 28%,transparent);color:inherit;pa
 @media(max-width:600px){.page,.barin{padding-left:10px;padding-right:10px}h1{font-size:11px}.e16{grid-template-columns:repeat(4,42px)}.knob{width:42px;height:42px}}
 @media(prefers-reduced-motion:no-preference){.row,.key,.knob{transition:background .12s,box-shadow .12s}}
 /* the Brick: a wireframe map of the handheld, and the app's own screen beside it */
-.devs button[aria-pressed=true]{background:var(--cream);color:#0A0908}
+.devs button[aria-pressed=true]{background:var(--cyan);color:#0A0908;border-color:var(--cyan)}
 .brickwrap{flex:0 0 auto;width:clamp(240px,28%,330px)}
 .brick svg{display:block;width:100%;height:auto;overflow:visible}
 .brick .bb{fill:#0d0b09;stroke:var(--line);stroke-width:1.5}
@@ -232,13 +232,14 @@ mark{background:color-mix(in srgb,var(--amber) 28%,transparent);color:inherit;pa
 /* the box explaining a tapped key, button, knob or cell: reversed out, so it reads apart from the page */
 .pickhead{background:color-mix(in srgb,var(--acc) 10%,#100E0C);border-left:3px solid var(--acc);padding:8px 12px}
 .pickhead .ih{color:var(--acc);font-size:12px;letter-spacing:.14em}.pickhead .ii{color:var(--cream);font-size:12.5px}
-.det{background:var(--acc)!important;border-left:0!important;padding:8px 12px!important;color:#0A0908}
-.det .it,.det .how,.det p{color:#0A0908!important}.det p{opacity:.85}.det .chip{color:#0A0908;border-color:rgba(10,9,8,.4)}.det .chip::before{background:#0A0908;box-shadow:none}
-.det .badge{color:#0A0908;background:rgba(10,9,8,.12)}.det .badge::before{background:#0A0908;box-shadow:none}
+.det{background:none!important;border-left:0!important;padding:0!important}
+.det .it{display:block;background:color-mix(in srgb,var(--acc) 10%,#100E0C);border-left:3px solid var(--acc);padding:8px 12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.det .how{padding:10px 12px 0;font-size:12.5px;color:var(--cream)}.det p{padding:6px 12px 0;font-size:12px;color:var(--dim);line-height:1.55}
+.det .badge{margin:0 0 6px 12px}
 .trywrap{position:relative}
 #trybtn{font-size:11px;letter-spacing:.08em;padding:6px 10px;background:none;border:1px solid var(--amberd);color:var(--amber);cursor:pointer;text-transform:uppercase}
 #trybtn[aria-expanded=true]{background:var(--amber);color:#0A0908}
-.trymenu{position:absolute;top:calc(100% + 6px);left:0;z-index:9;width:min(560px,92vw);background:#100E0C;border:1px solid var(--amberd);padding:10px;columns:2 220px;column-gap:16px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.trymenu{position:absolute;top:calc(100% + 6px);left:0;z-index:9;width:min(560px,92vw);background:#100E0C;border:1px solid var(--amberd);padding:10px;columns:2 220px;column-gap:16px;box-shadow:0 10px 30px rgba(0,0,0,.6);max-height:70vh;overflow:auto}
 .trymenu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--cream);font-size:12px;padding:5px 6px;cursor:pointer}
 .trymenu button:hover,.trymenu button:focus-visible{background:var(--amber);color:#0A0908}
 </style>
@@ -1191,7 +1192,9 @@ function renderAll(){
   const a = state.app;
   $("devs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === state.device));
   $("skey").innerHTML = SKEY[state.device];
-  $("tries").innerHTML = TRIES[state.device].map(t => '<button type="button">' + esc(t) + "</button>").join("");
+  /* with one app chosen, TRY lists every move in that app; with all apps, a mix of searches */
+  $("tries").innerHTML = state.app ? ENTRIES.filter(x => x.app === state.app).map(x => '<button type="button" data-id="' + x.id + '">' + esc(x.t) + "</button>").join("")
+    : TRIES[state.device].map(t => '<button type="button">' + esc(t) + "</button>").join("");
   $("q").placeholder = "search: " + TRIES[state.device][0];
   $("chips").innerHTML = [["", "All apps"], ...dorder().map(k => [k, APPS[k].name])].map(([k,n]) => '<button type="button" data-app="' + k + '" aria-pressed="' + ((state.app || "") === k) + '" style="--c:' + (k ? ACC[k] : "var(--amber)") + '">' + esc(n) + "</button>").join("");
   const sheet = state.view === "sheet";
@@ -1233,7 +1236,9 @@ const tryOpen = on => { $("tries").hidden = !on; $("trybtn").setAttribute("aria-
 $("trybtn").addEventListener("click", () => tryOpen($("tries").hidden));
 document.addEventListener("click", ev => { if (!ev.target.closest(".trywrap")) tryOpen(false); });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape") tryOpen(false); });
-$("tries").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; tryOpen(false); $("q").value = b.textContent; onSearch(); });
+$("tries").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; tryOpen(false);
+  if (b.dataset.id){ $("q").value = ""; state.q = ""; state.pick = null; state.active = null; choose(ENTRIES[+b.dataset.id], true); return; }
+  $("q").value = b.textContent; onSearch(); });
 let timer;
 function onSearch(){
   state.q = $("q").value; state.active = null;
