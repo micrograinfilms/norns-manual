@@ -189,29 +189,36 @@ mark{background:color-mix(in srgb,var(--amber) 28%,transparent);color:inherit;pa
 @media(prefers-reduced-motion:no-preference){.row,.key,.knob{transition:background .12s,box-shadow .12s}}
 /* the Brick: a wireframe map of the handheld, and the app's own screen beside it */
 .devs button[aria-pressed=true]{background:var(--cream);color:#0A0908}
-.brickwrap{flex:0 0 auto;width:clamp(240px,30%,360px)}
+.brickwrap{flex:0 0 auto;width:clamp(240px,28%,330px)}
 .brick svg{display:block;width:100%;height:auto;overflow:visible}
 .brick .bb{fill:#0d0b09;stroke:var(--line);stroke-width:1.5}
 .brick .bc{fill:none;stroke:var(--acc);stroke-width:2.5}
-.brick .bs{fill:none;stroke:var(--line);stroke-dasharray:4 4}
-.brick .bst{font:700 13px var(--fm);fill:#5c5240;letter-spacing:.2em}.brick .bsu{font:400 11px var(--fm);fill:#5c5240}
+.brick .bs{fill:#0a0908;stroke:var(--line);stroke-dasharray:3 4}
+.brick .bg{stroke:#1f1910;stroke-width:1;stroke-dasharray:2 5;fill:none}
+.brick .bsl{font:400 8.5px var(--fm);fill:#5c5240;letter-spacing:.16em}
+.brick .bst{font:700 12px var(--fm);fill:#5c5240;letter-spacing:.24em}.brick .bsu{font:400 9.5px var(--fm);fill:#5c5240}
 .brick .bcap{font:400 10px var(--fm);fill:var(--dim);letter-spacing:.04em;text-transform:uppercase}
 .bk{cursor:pointer;outline:none}
 .bk>circle,.bk>rect,.bk>path{fill:color-mix(in srgb,var(--kc) 10%,#100E0C);stroke:color-mix(in srgb,var(--kc) 70%,#100E0C);stroke-width:1.5}
-.bk .bt{font:700 13px var(--fm);fill:color-mix(in srgb,var(--kc) 70%,var(--cream));letter-spacing:.04em;pointer-events:none}
-.bk .bt.sm{font-size:10px}.bk .bt.lg{font-size:12px}
+.bk .bt{font:700 12px var(--fm);fill:color-mix(in srgb,var(--kc) 70%,var(--cream));letter-spacing:.04em;pointer-events:none}
+.bk .bt.sm{font-size:9px}.bk .bt.xs{font-size:7.5px;letter-spacing:.08em}
+.bk .ar{fill:color-mix(in srgb,var(--kc) 55%,#100E0C);stroke:none!important}
+.bk .grip{fill:none!important;stroke-dasharray:1.5 3.5;opacity:.7}
+.bk .halo{fill:none!important;stroke-width:1!important;opacity:.5}
 .bk.idle>*{opacity:.45}
 .bk:hover>circle,.bk:hover>rect,.bk:hover>path,.bk:focus-visible>circle,.bk:focus-visible>rect,.bk:focus-visible>path{stroke:var(--cream)}
 .bk.hold>circle,.bk.hold>rect,.bk.hold>path{fill:var(--amber);stroke:var(--amber)}
 .bk.press>circle,.bk.press>rect,.bk.press>path{fill:var(--cream);stroke:var(--cream)}
-.bk.hold .bt,.bk.press .bt{fill:#0A0908;font-size:15px}
-.bk.picked>circle,.bk.picked>rect,.bk.picked>path{fill:var(--acc);stroke:var(--acc)}.bk.picked .bt{fill:#0A0908}
+.bk.hold .bt,.bk.press .bt{fill:#0A0908;font-size:13px}.bk.hold .bt.out,.bk.press .bt.out{fill:var(--cream)}
+.bk.hold .grip,.bk.press .grip,.bk.hold .halo,.bk.press .halo{stroke:#0A0908!important}
+.bk.picked>circle,.bk.picked>rect,.bk.picked>path{fill:var(--acc);stroke:var(--acc)}.bk.picked .bt{fill:#0A0908}.bk.picked .bt.out{fill:var(--acc)}
 .bk.partner>circle,.bk.partner>rect,.bk.partner>path{stroke:var(--acc);stroke-width:3}
 @media(prefers-reduced-motion:no-preference){.bk.hold>*:first-child{animation:bbreathe 1.6s ease-in-out infinite}.bk.partner>*:first-child{animation:bbreathe 1.4s ease-in-out infinite}
   @keyframes bbreathe{50%{filter:drop-shadow(0 0 6px var(--acc))}}}
 .isbrick{align-items:flex-start}
-.isbrick .e16col{flex:1 1 420px;width:auto}
-.scr{position:relative;width:100%;aspect-ratio:4/3;border:1px solid var(--line);background:#000}
+.isbrick .e16col{flex:1 1 380px;width:auto;max-width:640px}
+.isbrick #insp{margin-top:12px}
+.scr{position:relative;width:100%;max-width:520px;aspect-ratio:4/3;border:1px solid var(--line);background:#000}
 .scr img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .cellh{position:absolute;border:0;background:transparent;cursor:pointer;padding:0}
 .cellh:hover{outline:2px solid var(--cream);outline-offset:-1px}
@@ -226,6 +233,12 @@ mark{background:color-mix(in srgb,var(--amber) 28%,transparent);color:inherit;pa
 .det{background:var(--acc)!important;border-left:0!important;padding:8px 12px!important;color:#0A0908}
 .det .it,.det .how,.det p{color:#0A0908!important}.det p{opacity:.85}.det .chip{color:#0A0908;border-color:rgba(10,9,8,.4)}.det .chip::before{background:#0A0908;box-shadow:none}
 .det .badge{color:#0A0908;background:rgba(10,9,8,.12)}.det .badge::before{background:#0A0908;box-shadow:none}
+.trywrap{position:relative}
+#trybtn{font-size:11px;letter-spacing:.08em;padding:6px 10px;background:none;border:1px solid var(--amberd);color:var(--amber);cursor:pointer;text-transform:uppercase}
+#trybtn[aria-expanded=true]{background:var(--amber);color:#0A0908}
+.trymenu{position:absolute;top:calc(100% + 6px);left:0;z-index:9;width:min(560px,92vw);background:#100E0C;border:1px solid var(--amberd);padding:10px;columns:2 220px;column-gap:16px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.trymenu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--cream);font-size:12px;padding:5px 6px;cursor:pointer}
+.trymenu button:hover,.trymenu button:focus-visible{background:var(--amber);color:#0A0908}
 </style>
 </head>
 <body>
@@ -236,9 +249,10 @@ mark{background:color-mix(in srgb,var(--amber) 28%,transparent);color:inherit;pa
     <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="search: mutated mutes" aria-label="Search the manual">
     <button id="qx" type="button" aria-label="Clear search">×</button>
   </div>
+  <div class="trywrap"><button type="button" id="trybtn" aria-expanded="false" aria-controls="tries">Try ▾</button><div class="trymenu" id="tries" hidden></div></div>
   <div class="views" id="views" role="group" aria-label="View" style="margin-left:auto"><button type="button" data-v="sheet">Cheat sheet</button><button type="button" data-v="board">Full manual</button></div>
   <div class="chips" id="chips" role="group" aria-label="App"></div>
-  <div class="tries" id="tries"><span>TRY</span></div>
+
 </div></div>
 <div class="page">
   <div class="main">
@@ -253,7 +267,7 @@ mark{background:color-mix(in srgb,var(--amber) 28%,transparent);color:inherit;pa
         <p class="note" id="note"></p>
         <div class="board-in">
           <div class="gridwrap" id="gridwrap"><div class="grid" id="grid"></div></div><div class="brickwrap" id="brickwrap" hidden><div class="brick" id="brick"></div></div>
-          <div class="e16col"><div class="layers" id="layers"></div><div class="e16" id="e16"></div><div class="enote" id="enote"></div></div>
+          <div class="e16col" id="e16col"><div class="layers" id="layers"></div><div class="e16" id="e16"></div><div class="enote" id="enote"></div></div>
         </div>
         <div class="info" id="insp"></div>
       </div>
@@ -590,15 +604,16 @@ still: [
 /* BRICK_DATA */
 /* ---------- the Brick: TrimUI Brick Pro apps (Mutated and Still), from their code and design notes ---------- */
 /* controls: id, label, sub, x, y, w, h (x and w in % of the drawing's width, y and h in the same units, the body 142 tall) */
-const BCTL = [ /* id, label, shape, x, y, w, h: a map of the Brick in a 448 by 572 drawing (r: rounded rect, c: circle at x,y with radius w, d: the D pad cross with arm width w) */
-  ["L2","L2","r",22,14,78,36],["L1","L1","r",108,14,78,36],["R1","R1","r",254,14,78,36],["R2","R2","r",340,14,78,36],
-  ["FN1","FN1","r",120,314,84,34],["FN2","FN2","r",236,314,84,34],
-  ["DPAD","D PAD","d",112,404,30,0],
-  ["X","X","c",328,368,20],["Y","Y","c",292,404,20],["A","A","c",364,404,20],["B","B","c",328,440,20],
-  ["LS","L STICK","c",112,512,38],["RS","R STICK","c",328,512,38],
-  ["SELECT","SELECT","r",168,470,46,22],["START","START","r",218,470,46,22],
-  ["L3","L3","r",168,502,46,22],["R3","R3","r",218,502,46,22],
-  ["HOME","HOME","r",420,150,20,64]
+const BCTL = [ /* id, label, shape, x, y, size: a map of the Brick in a 360 by 528 drawing, laid out as on the hardware.
+   c: button at x,y radius size; lit: an FN light; d: the D pad cross, arm width size; ring: a stick, cap: its click (L3, R3);
+   pill: a small front button; sh: a shoulder, drawn in the strip below the body (x, y, width) */
+  ["FN1","FN1","lit",150,246,11],["FN2","FN2","lit",210,246,11],
+  ["DPAD","D PAD","d",88,304,26],
+  ["X","X","c",272,272,15],["Y","Y","c",240,304,15],["A","A","c",304,304,15],["B","B","c",272,336,15],
+  ["LS","L STICK","ring",104,384,32],["RS","R STICK","ring",256,384,32],
+  ["L3","L3","cap",104,384,13],["R3","R3","cap",256,384,13],
+  ["HOME","HOME","pill",126,438,36],["SELECT","SELECT","pill",180,438,36],["START","START","pill",234,438,36],
+  ["L2","L2","sh",16,490,76],["L1","L1","sh",98,490,76],["R1","R1","sh",186,490,76],["R2","R2","sh",268,490,76]
 ];
 const BNAME = Object.fromEntries(BCTL.map(c => [c[0], c[1]]));
 function brickInfo(app){
@@ -927,29 +942,29 @@ function drawBrick(){
   const a = state.app, info = brickInfo(a), e = state.active != null ? ENTRIES[state.active] : null, m = e ? marks(e) : {};
   const partner = {};
   if (state.pick && state.pick.type === "key" && !e) pickMoves().forEach(x => [...(x.hold||[]), ...(x.press||[]), ...(x.move||[])].forEach(k => { if (k !== state.pick.id) partner[k] = 1; }));
-  const ac = ACC[a];
-  /* the body: one wireframe outline with corner brackets, the screen as a dashed window pointing right */
-  let h = '<svg viewBox="0 0 448 572" role="img" aria-label="TrimUI Brick Pro buttons">' +
-    '<rect class="bb" x="12" y="52" width="406" height="512" rx="30"/>' +
-    '<path class="bc" d="M12 88V64a12 12 0 0 1 12-12h24M394 52h12a12 12 0 0 1 12 12v24M12 528v24a12 12 0 0 0 12 12h24M394 564h12a12 12 0 0 0 12-12v-24"/>' +
-    '<rect class="bs" x="44" y="76" width="342" height="224" rx="6"/>' +
-    '<text class="bst" x="215" y="182" text-anchor="middle">THE SCREEN</text><text class="bsu" x="215" y="204" text-anchor="middle">drawn at the right →</text>';
-  BCTL.forEach(([id, t, shape, x, y, w, hh]) => {
+  const T = (x, y, t, cls) => '<text class="' + cls + '" x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="central">' + esc(t) + "</text>";
+  let h = '<svg viewBox="0 0 360 528" role="img" aria-label="TrimUI Brick Pro buttons">' +
+    /* the body: a wireframe with corner brackets, a few construction lines, and the screen's window */
+    '<rect class="bb" x="10" y="10" width="340" height="452" rx="26"/>' +
+    '<path class="bc" d="M10 44V30a20 20 0 0 1 20-20h14M316 10h14a20 20 0 0 1 20 20v14M10 428v14a20 20 0 0 0 20 20h14M316 462h14a20 20 0 0 0 20-20v-14"/>' +
+    '<path class="bg" d="M180 228V470M20 304H340M20 384H340"/>' +
+    '<rect class="bs" x="36" y="32" width="288" height="190" rx="4"/>' + T(180, 118, "SCREEN", "bst") + T(180, 138, "drawn at the right →", "bsu") +
+    T(180, 478, "THE SHOULDERS, ON THE TOP EDGE", "bsl");
+  BCTL.forEach(([id, t, shape, x, y, z]) => {
     const k = info[id], mk = m[id], picked = state.pick && state.pick.type === "key" && state.pick.id === id;
     const st = mk ? mk[0] : picked ? "picked" : partner[id] ? "partner" : k.s ? "on" : "idle";
-    const col = G(k.grp);
-    let shp, tx, ty;
-    if (shape === "c"){ shp = '<circle cx="' + x + '" cy="' + y + '" r="' + w + '"/>'; tx = x; ty = y; }
-    else if (shape === "d"){ const a2 = w / 2, L = w * 1.05; shp = '<path d="M' + (x-a2) + " " + (y-a2-L) + "h" + w + "v" + L + "h" + L + "v" + w + "h" + (-L) + "v" + L + "h" + (-w) + "v" + (-L) + "h" + (-L) + "v" + (-w) + "h" + L + 'z"/>'; tx = x; ty = y; }
-    else { shp = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" rx="' + Math.min(10, hh / 2) + '"/>'; tx = x + w / 2; ty = y + hh / 2; }
-    const big = shape === "c" && w > 30, small = id === "HOME" || id === "SELECT" || id === "START" || id === "L3" || id === "R3";
+    let shp = "", lab = "";
     const label = mk ? mk[1] : t;
-    const lab = id === "HOME" ? '<text class="bt sm" x="' + tx + '" y="' + ty + '" text-anchor="middle" dominant-baseline="central" transform="rotate(90 ' + tx + " " + ty + ')">' + esc(label) + "</text>"
-      : '<text class="bt' + (small ? " sm" : big ? " lg" : "") + '" x="' + tx + '" y="' + ty + '" text-anchor="middle" dominant-baseline="central">' + esc(label) + "</text>";
-    h += '<g class="bk ' + st + '" data-id="' + id + '" style="--kc:' + col + '" tabindex="0" role="button" aria-label="' + esc(t + (k.s ? ", " + k.s : "")) + '">' + shp + lab + "</g>";
+    if (shape === "c"){ shp = '<circle cx="' + x + '" cy="' + y + '" r="' + z + '"/>'; lab = T(x, y, label, "bt"); }
+    else if (shape === "lit"){ shp = '<circle class="halo" cx="' + x + '" cy="' + y + '" r="' + (z + 5) + '"/><circle cx="' + x + '" cy="' + y + '" r="' + z + '"/>'; lab = T(x, y + z + 13, mk ? mk[1] : t, "bt sm out"); }
+    else if (shape === "d"){ const a2 = z / 2, L = z; shp = '<path d="M' + (x-a2) + " " + (y-a2-L) + "h" + z + "v" + L + "h" + L + "v" + z + "h" + (-L) + "v" + L + "h" + (-z) + "v" + (-L) + "h" + (-L) + "v" + (-z) + "h" + L + 'z"/>' +
+      '<path class="ar" d="M' + x + " " + (y-a2-L+6) + "l-4 6h8zM" + x + " " + (y+a2+L-6) + "l-4 -6h8zM" + (x-a2-L+6) + " " + y + "l6 -4v8zM" + (x+a2+L-6) + " " + y + 'l-6 -4v8z"/>'; lab = T(x, y, label, "bt sm"); }
+    else if (shape === "ring"){ shp = '<circle cx="' + x + '" cy="' + y + '" r="' + z + '"/><circle class="grip" cx="' + x + '" cy="' + y + '" r="' + (z - 5) + '"/>'; lab = '<text class="bt xs out" x="' + (id === "LS" ? x - z - 5 : x + z + 5) + '" y="' + (y - z + 6) + '" text-anchor="' + (id === "LS" ? "end" : "start") + '" dominant-baseline="central">' + esc(mk ? mk[1] : t) + "</text>"; }
+    else if (shape === "cap"){ shp = '<circle cx="' + x + '" cy="' + y + '" r="' + z + '"/>'; lab = T(x, y, label, "bt sm"); }
+    else if (shape === "pill"){ shp = '<rect x="' + (x - z / 2) + '" y="' + (y - 7) + '" width="' + z + '" height="14" rx="7"/>'; lab = T(x, y + 17, mk ? mk[1] : t, "bt xs out"); }
+    else if (shape === "sh"){ shp = '<path d="M' + (x + 6) + " " + y + "h" + (z - 12) + "l6 22h" + (-z) + 'z"/>'; lab = T(x + z / 2, y + 11, label, "bt sm"); }
+    h += '<g class="bk ' + st + '" data-id="' + id + '" style="--kc:' + G(k.grp) + '" tabindex="0" role="button" aria-label="' + esc(t + (k.s ? ", " + k.s : "")) + '">' + shp + lab + "</g>";
   });
-  /* what each shoulder and the lit FN buttons do, as small captions outside them */
-  ["L2","L1","R1","R2"].forEach(id => { const c = BCTL.find(z => z[0] === id), k = info[id]; if (k.s) h += '<text class="bcap" x="' + (c[3] + c[5] / 2) + '" y="' + (c[4] + c[6] + 13) + '" text-anchor="middle">' + esc(k.s) + "</text>"; });
   h += "</svg>";
   $("brick").innerHTML = h;
 }
@@ -996,7 +1011,7 @@ function drawE16(){
 }
 const LEGEND = '<div class="legend"><span><b>2×</b> double tap</span><span><b>H</b> hold while pressing another key</span><span><b>+</b> press while holding another key</span><span><b>&amp;</b> press together</span><span>bracket: two keys used together</span><span><b>●</b> knob push does something</span><span><b style="color:var(--red)">● REC</b> hold knob 16 a second to record audio</span>' +
   '<span><i style="background:var(--amber)">H</i>hold</span><span><i style="background:var(--cream)">1</i>press in order</span><span><i style="background:var(--cream);border-radius:50%">↻</i>turn</span><span><i style="background:var(--cream);border-radius:50%">●</i>push</span></div>';
-const LEGEND_B = '<div class="legend"><span>L3 and R3 are clicks of the sticks, drawn beside them.</span>' +
+const LEGEND_B = '<div class="legend"><span>L3 and R3 are clicks of the sticks, drawn as the caps in their middles.</span>' +
   '<span><i style="background:var(--amber)">H</i>hold</span><span><i style="background:var(--cream)">1</i>press in order</span><span><i style="background:var(--cream)">↕</i>move a stick</span><span><i style="background:var(--cream)">↕</i>on a cell: set it with R STICK</span><span>dim buttons do nothing in this app</span></div>';
 function drawInsp(){
   const e = state.active != null ? ENTRIES[state.active] : null, p = state.pick;
@@ -1159,13 +1174,13 @@ function setHash(){
 }
 const SKEY = {norns:$("skey").innerHTML,
   brick:'<span><span class="kc h">L1</span> hold</span><span><span class="kc">A</span> press</span><span>→ while holding, press</span><span><span class="kc">2× L1</span> double tap</span><span><span class="kc k">↕ R STICK</span> move a stick</span><span><span class="kc k">↕ LEVEL</span> point at a cell, set it with R STICK</span><span><span class="kc n">HOME › RECORD</span> in the Home menu</span><span>Tap a line to see it lit on the Brick.</span>'};
-const TRIES = {norns:["mutated mutes","copy a step","skip cycles","clear a pattern","circuit breaker feedback","still spray","loom keep","fractured undo","record knob movement","save song"],
-  brick:["lock a step","mutate a cycle","live punch","copy","pattern strip","travel","freeze","lfo matrix","record wav","load a kit"]};
+const TRIES = {norns:["mutated mutes","copy a step","skip cycles","cycle mode","mutate a cycle","parameter lock","rotate a track","slice a sample","load a kit","record knob movement","temp","save song","new pset","record tape","clear a pattern","overdub a pattern","circuit breaker feedback","plug a cable","transpose a loop","fractured undo","fractured velocity","still spray","still travel","still freeze","loom keep","lift"],
+  brick:["lock a step","second values","step pages","mutate a cycle","skip a cycle","delete a cycle","live punch","punch one track","effect setting","copy","paste","undo","record a pattern","print a pattern","mixer","load a kit","random sounds","load a sample","save a song","record wav","sound a window","keep a window","travel","freeze","setting mode","pattern strip","lfo","matrix","load a sound","quit"]};
 function renderAll(){
   const a = state.app;
   $("devs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === state.device));
   $("skey").innerHTML = SKEY[state.device];
-  $("tries").innerHTML = "<span>TRY</span>" + TRIES[state.device].map(t => '<button type="button">' + esc(t) + "</button>").join("");
+  $("tries").innerHTML = TRIES[state.device].map(t => '<button type="button">' + esc(t) + "</button>").join("");
   $("q").placeholder = "search: " + TRIES[state.device][0];
   $("chips").innerHTML = [["", "All apps"], ...dorder().map(k => [k, APPS[k].name])].map(([k,n]) => '<button type="button" data-app="' + k + '" aria-pressed="' + ((state.app || "") === k) + '" style="--c:' + (k ? ACC[k] : "var(--amber)") + '">' + esc(n) + "</button>").join("");
   const sheet = state.view === "sheet";
@@ -1174,7 +1189,11 @@ function renderAll(){
   $("boardwrap").hidden = !a || sheet;
   document.documentElement.style.setProperty("--acc", a ? ACC[a] : "var(--amber)");
   if (a){ $("note").textContent = APPS[a].note; $("appcode").textContent = CODE[a]; $("hwcode").textContent = DEVICES[APPS[a].device].hw;
-    const brick = !!APPS[a].brick; $("gridwrap").hidden = brick; $("brickwrap").hidden = !brick; document.querySelector(".board-in").classList.toggle("isbrick", brick); }
+    const brick = !!APPS[a].brick; $("gridwrap").hidden = brick; $("brickwrap").hidden = !brick; document.querySelector(".board-in").classList.toggle("isbrick", brick);
+    $("note").hidden = brick; document.querySelector(".cap-h").hidden = brick;
+    /* on the Brick, what a tapped button does sits under the screen, beside the drawing, so both show at once */
+    if (brick && $("insp").parentElement !== $("e16col")) $("e16col").appendChild($("insp"));
+    if (!brick && $("insp").parentElement === $("e16col")) document.querySelector(".board").appendChild($("insp")); }
   $("src").textContent = a ? APPS[a].src : dorder().map(k => APPS[k].src).join(" ");
   if (sheet){ drawSheet(); return; }
   if (a){ if (!E16[a][state.layer]) state.layer = Object.keys(E16[a])[0]; drawBoard(); }
@@ -1199,7 +1218,11 @@ function choose(e, scroll){
 }
 
 /* ---------- events ---------- */
-$("tries").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; $("q").value = b.textContent; onSearch(); $("q").focus(); });
+const tryOpen = on => { $("tries").hidden = !on; $("trybtn").setAttribute("aria-expanded", on); };
+$("trybtn").addEventListener("click", () => tryOpen($("tries").hidden));
+document.addEventListener("click", ev => { if (!ev.target.closest(".trywrap")) tryOpen(false); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") tryOpen(false); });
+$("tries").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; tryOpen(false); $("q").value = b.textContent; onSearch(); });
 let timer;
 function onSearch(){
   state.q = $("q").value; state.active = null;
