@@ -133,7 +133,7 @@ h1{font:400 14px/1.3 "Press Start 2P",var(--fm);color:var(--amber);margin:0;whit
 .enote{font-size:10.5px;color:var(--dim);line-height:1.45}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--dim);border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
 .legend b{color:var(--cream);margin-right:4px}
-.legend i{display:inline-flex;width:13px;height:13px;vertical-align:-2px;margin-right:5px;align-items:center;justify-content:center;font:700 8px var(--fm);font-style:normal;color:#0A0908}
+.legend i{display:inline-flex;width:18px;height:18px;vertical-align:-4px;margin-right:6px;align-items:center;justify-content:center;font:700 11px var(--fm);font-style:normal;color:#0A0908}
 /* view toggle and cheat sheet */
 .views{display:flex;border:1px solid var(--amberd)}
 .views button{font-size:11px;letter-spacing:.08em;padding:6px 10px;background:none;border:0;color:var(--dim);cursor:pointer;text-transform:uppercase}
@@ -230,8 +230,8 @@ mark{background:color-mix(in srgb,var(--amber) 28%,transparent);color:inherit;pa
 .cellh .hn{position:absolute;right:4%;top:6%;font:700 14px var(--fm);color:#0A0908;background:var(--cream);padding:0 4px}
 .scrcap{display:flex;justify-content:space-between;gap:10px;font-size:9px;letter-spacing:.14em;color:var(--amberd);text-transform:uppercase;margin:0 0 6px}
 /* the box explaining a tapped key, button, knob or cell: reversed out, so it reads apart from the page */
-.pickhead{background:var(--acc);color:#0A0908;padding:8px 12px}
-.pickhead .ih{color:#0A0908;opacity:.75}.pickhead .ii{color:#0A0908;font-size:12.5px}
+.pickhead{background:color-mix(in srgb,var(--acc) 10%,#100E0C);border-left:3px solid var(--acc);padding:8px 12px}
+.pickhead .ih{color:var(--acc);font-size:12px;letter-spacing:.14em}.pickhead .ii{color:var(--cream);font-size:12.5px}
 .det{background:var(--acc)!important;border-left:0!important;padding:8px 12px!important;color:#0A0908}
 .det .it,.det .how,.det p{color:#0A0908!important}.det p{opacity:.85}.det .chip{color:#0A0908;border-color:rgba(10,9,8,.4)}.det .chip::before{background:#0A0908;box-shadow:none}
 .det .badge{color:#0A0908;background:rgba(10,9,8,.12)}.det .badge::before{background:#0A0908;box-shadow:none}
@@ -1013,21 +1013,30 @@ function drawE16(){
 }
 const LEGEND = '<div class="legend"><span><b>2×</b> double tap</span><span><b>H</b> hold while pressing another key</span><span><b>+</b> press while holding another key</span><span><b>&amp;</b> press together</span><span>bracket: two keys used together</span><span><b>●</b> knob push does something</span><span><b style="color:var(--red)">● REC</b> hold knob 16 a second to record audio</span>' +
   '<span><i style="background:var(--amber)">H</i>hold</span><span><i style="background:var(--cream)">1</i>press in order</span><span><i style="background:var(--cream);border-radius:50%">↻</i>turn</span><span><i style="background:var(--cream);border-radius:50%">●</i>push</span></div>';
-const LEGEND_B = '<div class="legend"><span>L3 and R3 are clicks of the sticks, drawn as the caps in their middles.</span>' +
-  '<span><i style="background:var(--amber)">H</i>hold</span><span><i style="background:var(--cream)">1</i>press in order</span><span><i style="background:var(--cream)">↕</i>move a stick</span><span><i style="background:var(--cream)">↕</i>on a cell: set it with R STICK</span><span>dim buttons do nothing in this app</span></div>';
+/* the Brick key explains only the marks showing right now, for the move that is open */
+function legendB(e){
+  if (!e) return "";
+  const m = Object.values(marks(e)).map(x => x[1]), out = [];
+  if (m.includes("H")) out.push('<span><i style="background:var(--amber)">H</i>hold</span>');
+  if (m.filter(x => /^\d$/.test(x)).length > 1) out.push('<span><i style="background:var(--cream)">1</i>press, in number order</span>');
+  if (m.includes("2x")) out.push('<span><i style="background:var(--cream);width:24px">2x</i>double tap</span>');
+  if (m.includes("↕")) out.push('<span><i style="background:var(--cream)">↕</i>move the stick</span>');
+  if (e.knob) out.push('<span><i style="background:var(--cream)">↕</i>on the screen: the cell it changes</span>');
+  return out.length ? '<div class="legend">' + out.join("") + "</div>" : "";
+}
 function drawInsp(){
   const e = state.active != null ? ENTRIES[state.active] : null, p = state.pick;
   let h = "";
   if (p){
     const list = pickMoves();
-    h += '<div class="pickhead"><div class="ih">' + esc(p.title) + " · " + list.length + (list.length === 1 ? " move" : " moves") + '</div>' + (p.info ? '<div class="ii">' + esc(p.info) + "</div>" : "") + "</div>";
+    h += '<div class="pickhead"><div class="ih">' + esc(p.title) + " · " + list.length + (list.length === 1 ? " move" : " moves") + '</div>' + (p.info && !APPS[state.app].brick ? '<div class="ii">' + esc(p.info) + "</div>" : "") + "</div>";
     h += '<ul class="moves">' + list.map(x => '<li><button type="button" class="' + (state.active === x.id ? "on" : "") + '" data-id="' + x.id + '"><span><b>' + esc(x.t) + "</b>" + (x.badge ? " (" + esc(x.badge) + ")" : "") + ": " + esc(x.how) + "</span></button></li>").join("") + "</ul>";
   }
   if (e && !(p && pickMoves().includes(e))) h += '<div class="det">' + (e.badge ? '<span class="badge" style="margin-left:0">' + esc(e.badge) + "</span><br>" : "") + '<span class="it">' + esc(e.t) + '</span><div class="how">' + esc(e.how) + (e.norns || (e.menu && APPS[e.app].brick) ? '<span class="chip">' + esc(e.norns || e.menu) + "</span>" : "") + "</div>" + (e.d ? "<p>" + esc(e.d) + "</p>" : "") + "</div>";
   if (e && p && pickMoves().includes(e) && e.d) h += '<div class="ii">' + esc(e.d) + "</div>";
   const brick = APPS[state.app].brick;
-  if (!e && !p) h += '<div class="ii">' + (brick ? "Tap any button or cell to list everything it does. Marks in a button\'s corner show how it combines with others." : "Tap any key or knob to list everything it does. Marks in a key\'s corner show how it combines with other keys.") + "</div>";
-  $("insp").innerHTML = h + (brick ? LEGEND_B : LEGEND);
+  if (!e && !p) h += '<div class="ii">' + (brick ? "Tap any button or cell on the screen to list everything it does. Dim buttons do nothing in this app." : "Tap any key or knob to list everything it does. Marks in a key\'s corner show how it combines with other keys.") + "</div>";
+  $("insp").innerHTML = h + (brick ? legendB(e) : LEGEND);
 }
 
 /* brackets under pairs of fixed keys used together, such as DUB and SPD */
