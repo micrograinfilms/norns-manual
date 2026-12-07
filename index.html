@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Norns Manual</title>
+<title>Sonic Apps Manual</title>
+<meta name="claude:search" content="A searchable reference manual and cheat sheet for a set of sampler and granular instruments, on the monome norns with a grid and an OXI E16, and on the TrimUI Brick Pro handheld. Switch device, pick an app, and tap any key, button, knob or setting to light up every move that uses it. Dark terminal style with neon accents, like a hardware reference card.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Press+Start+2P&display=swap">
 <style>
 /* VOICE: a hardware reference card, terse and dense, read at a glance mid-play
@@ -186,16 +187,39 @@ mark{background:color-mix(in srgb,var(--amber) 28%,transparent);color:inherit;pa
 @media(max-width:700px){.bar{position:static}}
 @media(max-width:600px){.page,.barin{padding-left:10px;padding-right:10px}h1{font-size:11px}.e16{grid-template-columns:repeat(4,42px)}.knob{width:42px;height:42px}}
 @media(prefers-reduced-motion:no-preference){.row,.key,.knob{transition:background .12s,box-shadow .12s}}
+/* the Brick: the handheld drawn as a map, and the pad of 16 cells in place of the E16 */
+.devs button[aria-pressed=true]{background:var(--cream);color:#0A0908}
+.brickwrap{flex:0 1 420px;width:min(420px,100%)}
+.brick{container-type:inline-size;position:relative;width:100%;aspect-ratio:100/142}
+.bbody{position:absolute;left:0;top:4.2%;width:100%;height:95.8%;border:1px solid var(--line);border-radius:4% 4% 9% 9%/3% 3% 6% 6%;background:#0d0b09}
+.bscreen{position:absolute;left:10%;top:9%;width:78%;height:35%;border:1px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6em;color:#5c5240;font:400 3cqw/1.2 var(--fm);text-align:center;padding:4%}
+.bscreen b{font:400 3.4cqw/1.2 "Press Start 2P",var(--fm);color:var(--acc)}
+.bk{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0;border:1px solid var(--line);background:var(--card2);color:var(--cream);cursor:pointer;border-radius:2cqw;overflow:visible}
+.bk .t{font:700 3.3cqw/1.05 var(--fm)}.bk .s{font:400 2.3cqw/1.1 var(--fm);opacity:.75;margin-top:.2cqw;white-space:nowrap}
+.bk.round{border-radius:50%}.bk.side .t{font-size:2.5cqw}.bk.side .s{font-size:2.1cqw}
+.bk:hover{filter:brightness(1.35)}
+.bk .gl{font-size:2.3cqw}
+.bk.hold{background:var(--amber)!important;border-color:var(--amber)!important;color:#0A0908!important;box-shadow:0 0 8px var(--amber)}
+.bk.press{background:var(--cream)!important;border-color:var(--cream)!important;color:#0A0908!important;box-shadow:0 0 8px var(--cream)}
+.bk.picked{outline:2px solid var(--acc);outline-offset:2px}
+.bk.partner{outline:2px solid var(--acc);outline-offset:1px;box-shadow:0 0 10px var(--acc)}
+.bk .hn{font:700 5cqw/1 var(--fm)}
+.isbrick .e16col{width:min(460px,100%);flex:1 1 340px}
+.isbrick .e16{grid-template-columns:repeat(4,minmax(0,1fr))}
+.isbrick .knob{width:auto;height:66px;border-radius:0}
+.isbrick .knob .t{font-size:12px}.isbrick .knob .s{font-size:10px}
+@media(prefers-reduced-motion:no-preference){.bk.hold{animation:breathe 1.6s ease-in-out infinite}.bk.partner{animation:pulse 1.4s ease-in-out infinite}}
 </style>
 </head>
 <body>
 <div class="bar" id="bar"><div class="barin">
-  <h1>NORNS MANUAL</h1>
+  <h1>SONIC APPS MANUAL</h1>
+  <div class="views devs" id="devs" role="group" aria-label="Device"><button type="button" data-d="norns">Norns</button><button type="button" data-d="brick">Brick</button></div>
   <div class="search">
     <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="search: mutated mutes" aria-label="Search the manual">
     <button id="qx" type="button" aria-label="Clear search">×</button>
   </div>
-  <div class="views" id="views" role="group" aria-label="View"><button type="button" data-v="sheet">Cheat sheet</button><button type="button" data-v="board">Full manual</button></div>
+  <div class="views" id="views" role="group" aria-label="View" style="margin-left:auto"><button type="button" data-v="sheet">Cheat sheet</button><button type="button" data-v="board">Full manual</button></div>
   <div class="chips" id="chips" role="group" aria-label="App"></div>
   <div class="tries" id="tries"><span>TRY</span></div>
 </div></div>
@@ -203,15 +227,15 @@ mark{background:color-mix(in srgb,var(--amber) 28%,transparent);color:inherit;pa
   <div class="main">
     <div id="sheetwrap" hidden>
       <div class="head"><p class="lbl" id="stitle">Cheat sheet</p><span class="count" id="scount"></span></div>
-      <div class="sheet-key"><span><span class="kc h">DUB</span> hold</span><span><span class="kc">PAT</span> press</span><span>→ while holding, press</span><span><span class="kc">2× L1</span> double tap</span><span><span class="kc k">↻ FILT</span> turn knob</span><span><span class="kc k">● RVER</span> push knob</span><span><span class="kc n">K2</span> norns key or encoder</span><span>Tap a line to see it lit on the board.</span></div>
+      <div class="sheet-key" id="skey"><span><span class="kc h">DUB</span> hold</span><span><span class="kc">PAT</span> press</span><span>→ while holding, press</span><span><span class="kc">2× L1</span> double tap</span><span><span class="kc k">↻ FILT</span> turn knob</span><span><span class="kc k">● RVER</span> push knob</span><span><span class="kc n">K2</span> norns key or encoder</span><span>Tap a line to see it lit on the board.</span></div>
       <div class="sheet" id="sheet"></div>
     </div>
     <div class="boardcol" id="boardwrap" hidden>
       <div class="frame board"><i class="c1"></i><i class="c2"></i>
-        <div class="cap-h"><span>GRID_128 / OXI_E16</span><span id="appcode"></span></div>
+        <div class="cap-h"><span id="hwcode">GRID_128 / OXI_E16</span><span id="appcode"></span></div>
         <p class="note" id="note"></p>
         <div class="board-in">
-          <div class="gridwrap"><div class="grid" id="grid"></div></div>
+          <div class="gridwrap" id="gridwrap"><div class="grid" id="grid"></div></div><div class="brickwrap" id="brickwrap" hidden><div class="brick" id="brick"></div></div>
           <div class="e16col"><div class="layers" id="layers"></div><div class="e16" id="e16"></div><div class="enote" id="enote"></div></div>
         </div>
         <div class="info" id="insp"></div>
@@ -546,13 +570,191 @@ still: [
  ["Audio and setup","Something went wrong","Check dust/data/still/lua_log.txt and engine_log.txt.","Loading, closing, errors and sound trimming are logged. State is in state.data, with a copy made each time Still opens.",{tags:"error log crash bug"}]
 ]};
 
+/* BRICK_DATA */
+/* ---------- the Brick: TrimUI Brick Pro apps (Mutated and Still), from their code and design notes ---------- */
+/* controls: id, label, sub, x, y, w, h (x and w in % of the drawing's width, y and h in the same units, the body 142 tall) */
+const BCTL = [
+  ["L2","L2","back",3,0,21,8],["L1","L1","front",26,0,21,8],["R1","R1","front",53,0,21,8],["R2","R2","back",76,0,21,8],
+  ["FN1","FN1","left lit",24,67,20,7],["FN2","FN2","right lit",56,67,20,7],
+  ["DPAD","D PAD","",8,79,24,22],
+  ["X","X","",72,77,12,12],["Y","Y","",61,86,12,12],["A","A","",83,86,12,12],["B","B","",72,95,12,12],
+  ["LS","L STICK","",10,106,25,25],["RS","R STICK","",65,106,25,25],
+  ["L3","L3","click",12,133,21,7],["R3","R3","click",67,133,21,7],
+  ["SELECT","SELECT","",36,112,13.5,7],["START","START","",50.5,112,13.5,7],
+  ["HOME","HOME","side",91,40,8,16]
+];
+const BNAME = Object.fromEntries(BCTL.map(c => [c[0], c[1]]));
+function brickInfo(app){
+  const m = {
+    bmutated: {
+      L1:["track","TRACK or STEP: switches the pad between the track and the step under the cursor. On the step pad every value is a lock on that step."],
+      R1:["page 2","The second values (the R1 labels on the pad). Tap again to go back. On the mixer, pan mode."],
+      L2:["pages","Step pages: back to steps 1 to 16 from 17 to 64. In cycle view, the cycle before."],
+      R2:["pages","Step pages: on to 17 to 64. In cycle view, the cycle after. Held on the punch screen: punch one track only."],
+      FN1:["copy","COPY when let go: the step under the cursor on the step pad, else the track's part in the cycle shown. With FN2: record a pattern."],
+      FN2:["paste","Tap: PASTE. Hold a second: UNDO the last paste, take, clear or print. With FN1: record a pattern."],
+      DPAD:["move","Moves the cursor over tracks and steps. In the menu, up and down pick a page."],
+      A:["step","Places or clears the step under the cursor."],B:["accent","Accent on the step. In cycle view: skip the cycle, or hold to delete it."],
+      X:["hear","Hears the step. In cycle view: MUTATE into the next cycle."],Y:["mute","Mutes the track. In cycle view: copy into the next empty cycle."],
+      LS:["point","Points at a cell of the 4 by 4 pad. On the punch screen, picks an effect."],RS:["set","Sets the pointed value. On the punch screen, tilt to punch in, harder the further."],
+      L3:["reset","Puts the pointed value back, or clears the step's lock. With R STICK on the punch screen: the effect's setting."],R3:["punch","Live punch on or off."],
+      SELECT:["cycles","Cycle view on or off. With START: quit."],START:["play","Play and stop (when let go). With SELECT: quit."],HOME:["menu","The menu: MIXER, SAMPLES, KITS, PATTERNS, RECORD, SONGS, SETTINGS, SCREEN, GUIDE."]
+    },
+    bstill: {
+      L1:["left","Hold: the left window sounds. Twice: keep it sounding. While traveling: set the left window."],
+      R1:["right","Hold: the right window sounds. Twice: keep it sounding. While traveling: set the right window."],
+      L2:["voice","The voice before."],R2:["voice","The voice after."],
+      FN1:["strip","Twice on the play screen: the pattern strip takes the D pad, A, X, Y and B. With FN2: record a pattern."],
+      FN2:["rec / undo","Hold a second: undo the last take or clear. Tap while the strip is open: record into the slot under the cursor. With FN1: record a pattern."],
+      DPAD:["setting","Points at one of the sixteen settings, at any time. With the strip open, picks a slot."],
+      A:["keep","Keeps the left window sounding, or lets it go. On the strip: pattern on or off."],B:["let go","Lets go of the voice. On the strip: close it."],
+      X:["travel","Travel between the windows on or off. On the strip: mark the slot for REC."],Y:["freeze","Freeze. On the strip, hold: clear the slot."],
+      LS:["left win","Moves the left window: sideways where, up and down how wide. In setting mode, points at a setting."],
+      RS:["right win","Moves the right window the same way. In setting mode, sets the pointed setting: it glides, faster the further."],
+      L3:["","Not used, since clicking a stick nudges it."],R3:["","Not used, since clicking a stick nudges it."],
+      SELECT:["setting","Setting mode on or off. With START: quit."],START:["let go","Lets go of every voice. With SELECT: quit."],HOME:["menu","The menu: SOUNDS, PATTERNS, RECORD, LFO, MATRIX, VISUALS, SETTINGS, GUIDE."]
+    }
+  }[app];
+  const grp = {L1:"mode",R1:"alt",L2:"page",R2:"page",FN1:"pattern",FN2:"pattern",DPAD:"nav",A:"key",B:"key",X:"key",Y:"key",LS:"step",RS:"step",L3:"nav",R3:"rec",SELECT:"cycle",START:"play",HOME:"nav"};
+  const out = {};
+  BCTL.forEach(([id,t]) => { const x = m[id] || ["",""]; out[id] = {t, s:x[0], grp:grp[id], tint:x[0] ? .9 : .35, i:x[1]}; });
+  return out;
+}
+
+E16.bmutated = {
+  "Track": [
+    ["LENGTH","length","How many steps the track plays, up to 64. Tracks of different lengths drift against each other."],["ROTATE","rotate","Rotates the track's steps around its length."],["MUTATE","mutate amount","How much MUTATE changes this track when a cycle is mutated."],["REVERSE","reverse","Plays the track's samples backwards."],
+    ["FX TYPE","effect","The track's effect, from the sixteen punch effects (ROLL to GRAIN REV), or OFF."],["FX AMT","amount","Wet and dry: how much of the effect you hear. 100 is all effect."],["FX TUNE","tuning","The effect's own setting: its pitch, length, bits or rate, in that effect's units."],["DELAY","delay send","How much goes to the delay."],
+    ["PITCH","pitch","The track's pitch."],["FILTER","filter","The track's filter."],["DRIVE","drive","Distortion."],["SAMPLE","sound","Steps the track through every sound of its kind while the beat plays. L3 brings back the sound it had."],
+    ["ATTACK","attack","Attack of each hit."],["RELEASE","release","How long a hit lasts."],["START","start","Where the sample starts."],["SLICE","slice","Which slice of the sample plays."]
+  ],
+  "Track R1": [
+    ["DIR","direction","Forward, backward and the other directions."],["SPEED","speed","Plays the track at a fraction or multiple of the clock: half, double and so on."],["SWING","swing","The track's swing."],["","",""],
+    ["","",""],["","",""],["","",""],["REVERB","reverb send","How much goes to the reverb."],
+    ["FINE","fine pitch","Fine tuning."],["RES","resonance","Filter resonance."],["TONE","drive tone","Darkens or brightens the drive."],["RANDOM","random sound","A random sound of the track's kind on each flick."],
+    ["","",""],["","",""],["END","end","Where the sample ends."],["SLICES","slices","How many slices the sample is cut into."]
+  ],
+  "Step": [
+    ["VOLUME","volume","This step louder or quieter."],["MICRO","micro timing","Nudges this step off the grid, early or late."],["REPEATS","repeats","Fires the sample several times inside the step: a flam, roll or buzz."],["TIME","repeat gap","The gap between repeats."],
+    ["FX TYPE","effect","An effect on this step only."],["FX AMT","amount","How much of the step's effect you hear."],["FX TUNE","tuning","The step effect's own setting."],["DELAY","delay send","This step's delay send."],
+    ["PITCH","pitch","This step's pitch."],["START","start","Where this step starts in the sample."],["SLICE","slice","Which slice this step plays."],["RANDOM","random start","Each time it plays, the step starts at a random place, by up to this much."],
+    ["ATTACK","attack","This step's attack."],["RELEASE","release","This step's release."],["REVERSE","reverse","This step backwards."],["CHANCE","chance","Chance the step plays."]
+  ],
+  "Step R1": [
+    ["PAN","pan","This step's place left to right."],["","",""],["FADE","repeat fade","Makes the repeats grow louder or quieter. A repeat never drops below 10% of full."],["PACE","repeat pace","Makes the repeats speed up or slow down."],
+    ["","",""],["","",""],["","",""],["REVERB","reverb send","This step's reverb send."],
+    ["FINE","fine pitch","This step's fine tuning."],["END","end","Where this step ends in the sample."],["","",""],["VELOCITY","random velocity","Each time it plays, the step comes in randomly quieter, by up to this much."],
+    ["","",""],["","",""],["","",""],["COND","condition","Plays the step by rule: first pass only, every second pass and so on."]
+  ]
+};
+E16.bstill = {
+  "Settings": [
+    ["LEVEL","level","The window's level."],["SPREAD","grain scatter","Scatters each grain across the stereo field."],["PITCH","pitch","Octaves and fifths, two octaves each way."],["TIME","travel time","While a voice travels: how long the gap between the windows takes, a quarter second to two minutes."],
+    ["FILTER","filter","One knob filter: low pass closing below the middle, high pass opening above."],["RES","resonance","Resonance, coming in as the filter turns away from open."],["ATTACK","attack","Attack."],["RELEASE","release","Release."],
+    ["STRETCH","stretch","How slowly the playhead crawls through the window, up to 1000 times; frozen at the top."],["SIZE","grain size","Grain size."],["JITTER","jitter","Grain jitter."],["OVERLAP","overlap","How many grains sound at once."],
+    ["TAPE","tape","Wow and flutter, saturation, softened highs and hiss, dropouts near the top."],["DELAY","delay send","Delay send."],["REVERB","reverb send","Reverb send."],["DRIFT","drift","Drift."]
+  ]
+};
+KNOBNOTE.bmutated = "The pad on screen. L STICK points, R STICK sets, L3 puts a value back. L1 switches TRACK and STEP; R1 shows the second values (page 2). On the step pad each value is a lock on the step under the cursor.";
+KNOBNOTE.bstill = "The sixteen settings of the window last played, framed in its colour (cream left, gold right). The D pad points at any time; with SELECT on, L STICK points and R STICK sets. TIME sits in FINE's place.";
+
+DATA.bmutated = [
+ ["Playing","Play or stop","Press START.","It acts when let go, and not at all if SELECT or HOME was pressed with it.",{press:["START"],tags:"play start stop transport"}],
+ ["Playing","Quit","Press SELECT and START together.","Nothing plays on the way out.",{press:["SELECT","START"],same:true,cheat:true,tags:"quit exit close"}],
+ ["Playing","Tempo, swing and the effects","Home, then SETTINGS.","Tempo, swing, master level, preview volume, delay time and repeats, reverb decay, size and tone. A starts editing a square, the D pad changes it, A or B finishes; the right stick changes it at any time.",{menu:"HOME › SETTINGS",tags:"bpm tempo swing delay reverb settings mix"}],
+ ["Steps","Move over tracks and steps","Use the D pad.","Eight tracks, sixteen steps a page.",{press:["DPAD"],tags:"cursor move navigate"}],
+ ["Steps","Place or clear a step","Press A.","",{press:["A"],tags:"add note trigger delete remove"}],
+ ["Steps","Accent a step","Press B.","Accented steps show red.",{press:["B"],tags:"accent loud"}],
+ ["Steps","Hear the step","Press X.","",{press:["X"],tags:"audition listen hear"}],
+ ["Steps","Mute a track","Press Y.","",{press:["Y"],tags:"mute silence"}],
+ ["Steps","Steps 17 to 64","Press L2 or R2.","Step pages back and forward.",{press:["R2"],tags:"page steps longer 64"}],
+ ["The pad","Point at a value","Move the left stick.","The 4 by 4 pad below the grid. Moving off an edge wraps round.",{move:["LS"],tags:"point cell pad"}],
+ ["The pad","Change it","Move the right stick.","",{move:["RS"],tags:"set change value"}],
+ ["The pad","Put a value back","Click L3.","On the step pad it clears that step's lock, so the step follows the track again. On SAMPLE it brings back the sound the track had.",{press:["L3"],tags:"reset default clear lock"}],
+ ["The pad","Track or step","Press L1.","The pad switches between the whole track (TRACK) and the step under the cursor (STEP). Values set on STEP are locks, kept as a difference from the track.",{press:["L1"],cheat:true,tags:"step layer lock parameter plock track"}],
+ ["The pad","Second values","Press R1.","Page 2: the values labelled R1 on the pad, such as DIR under LENGTH and REVERB under DELAY. The header reads TRACK 2 or STEP 2. Press R1 again to go back.",{press:["R1"],cheat:true,tags:"second shift page 2 r1"}],
+ ["The pad","Lock a value on one step","L1 to STEP, move to the step with the D pad, point with the left stick, set with the right stick.","Locked steps show gold. L3 clears the lock.",{press:["L1","DPAD"],move:["LS","RS"],layer:"Step",cheat:true,tags:"lock parameter plock step own"}],
+ ["Cycles","Cycle view","Press SELECT.","A strip of cycles sits above the grid. Only the cycle in view plays, and edits go into it alone. SELECT again goes back to the grid, where every cycle plays in turn.",{press:["SELECT"],tags:"cycle view mode"}],
+ ["Cycles","The cycle before or after","In cycle view, press L2 or R2.","",{badge:"cycle view",press:["R2"],tags:"cycle next previous"}],
+ ["Cycles","MUTATE into the next cycle","In cycle view, press X.","Press X again for a new roll. MUTATE on the track pad sets how much each track changes.",{badge:"cycle view",press:["X"],cheat:true,tags:"mutate variation evolve"}],
+ ["Cycles","Copy into the next empty cycle","In cycle view, press Y.","A plain copy.",{badge:"cycle view",press:["Y"],cheat:true,tags:"copy duplicate cycle"}],
+ ["Cycles","Skip a cycle","In cycle view, press B.","Press B again to play it again.",{badge:"cycle view",press:["B"],cheat:true,tags:"skip cycle"}],
+ ["Cycles","Delete a cycle","In cycle view, hold B.","",{badge:"cycle view",hold:["B"],cheat:true,tags:"delete remove cycle"}],
+ ["Copy and paste","Copy","Press FN1 (the left lit button).","On the step pad, the step under the cursor; otherwise the track's part in the cycle shown. It copies when you let go.",{press:["FN1"],cheat:true,tags:"copy duplicate"}],
+ ["Copy and paste","Paste","Tap FN2 (the right lit button).","",{press:["FN2"],cheat:true,tags:"paste"}],
+ ["Copy and paste","Undo","Hold FN2 for a second.","Undoes the last paste, pattern take, clear or print, on any screen. Every undo message starts UNDO.",{hold:["FN2"],cheat:true,tags:"undo back"}],
+ ["Live punch","Live punch on or off","Click R3.","The pattern keeps playing. The pad shows the sixteen effects: ROLL, REVERSE, PITCH DOWN, PITCH UP, ECHO THROW, REVERB WASH, CLOUD, AUTO PAN, LOW PASS, HIGH PASS, ISOLATOR, LO FI, STRETCH, SHUFFLE, SHIMMER, GRAIN REV.",{press:["R3"],tags:"punch effect fx live"}],
+ ["Live punch","Punch an effect in","Point at it with the left stick, tilt the right stick.","Harder the further you tilt. Let the stick spring back and the effect stops.",{badge:"punch screen",move:["LS","RS"],cheat:true,tags:"punch tilt effect"}],
+ ["Live punch","Change the effect's setting","Hold L3 and move the right stick.","Each effect names its own setting, such as RATE, SIZE, CUTOFF or REACH.",{badge:"punch screen",hold:["L3"],move:["RS"],cheat:true,tags:"setting rate size punch"}],
+ ["Live punch","Stack effects","Press Y on an effect to add it to the stack or take it out; B clears the stack.","",{badge:"punch screen",press:["Y"],cheat:true,tags:"stack layer punch"}],
+ ["Live punch","Punch one track only","Hold R2 while punching.","",{badge:"punch screen",hold:["R2"],move:["RS"],cheat:true,tags:"one track punch"}],
+ ["Patterns","Record a pattern","Press FN1 and FN2 together. Again to stop.","Works on every screen. A take starts on the next step and loops at its own length, rounded to bars or beats, up to 64 bars. Recording again into a slot adds on top. Moves of the right stick and the punch are recorded while held.",{press:["FN1","FN2"],same:true,tags:"pattern record rec"}],
+ ["Patterns","Turn a pattern on or off","Home, then PATTERNS, then A on the slot.","The header lists the patterns that are on, such as > P1 P4. When you hear an effect you didn't play, look there first.",{menu:"HOME › PATTERNS",press:["A"],tags:"pattern on off mystery effect"}],
+ ["Patterns","Choose where REC records","On the PATTERNS page, press X on a slot.","",{menu:"HOME › PATTERNS",press:["X"],tags:"pattern slot rec"}],
+ ["Patterns","Clear a pattern","On the PATTERNS page, hold Y on the slot for a second.","The row fills red and reads CLEARING. Hold FN2 to undo.",{menu:"HOME › PATTERNS",hold:["Y"],tags:"clear delete erase pattern"}],
+ ["Patterns","Print a pattern into the steps","On the PATTERNS page, hold A on the slot for a second.","Its values become locks on the hits, and its punch becomes FX locks. Hold FN2 to undo.",{menu:"HOME › PATTERNS",hold:["A"],tags:"print bake commit pattern"}],
+ ["Patterns","Bars or beats","On the PATTERNS page, press L1 or R1.","Sets what a new take's length rounds to.",{menu:"HOME › PATTERNS",press:["L1"],tags:"length round bars beats"}],
+ ["Patterns","Two patterns on the same value","Nothing to press.","The higher slot wins.",{tags:"pattern priority"}],
+ ["Menu","Open the menu","Press HOME.","Up and down pick a page, right or A goes in, B backs out. The music keeps playing.",{press:["HOME"],tags:"menu home"}],
+ ["Menu","The mixer","Home, then MIXER.","Left and right pick a strip, the right stick pulls the fader, R1 switches to pan, Y mutes, X solos, A plays the track's first step, L3 puts the fader back to 80.",{menu:"HOME › MIXER",tags:"mixer volume pan mute solo level"}],
+ ["Menu","Load a sample onto a track","Home, then SAMPLES.","Moving onto a file plays it, A loads it, L1 and R1 pick the track, B goes up a folder. New sounds from brick-sync show NEW until you open their folder.",{menu:"HOME › SAMPLES",tags:"sample load browser file new"}],
+ ["Menu","Load a kit","Home, then KITS, then A on a kit.","Pads 1 to 8 go onto tracks 1 to 8 with their tuning. Right on a kit lists its pads, so one pad can go on one track.",{menu:"HOME › KITS",tags:"kit load mpc"}],
+ ["Menu","Random sounds","On the KITS page, press X.","Every track gets a random one shot of its kind: kick, snare, closed hat, open hat, clap, perc, perc, cymbal.",{menu:"HOME › KITS",press:["X"],tags:"random dice kit"}],
+ ["Menu","Step one track's sound","On the KITS page, L1 and R1 pick the track, L2 and R2 step its sound, Y picks a random one, L3 brings back the sound it had.","",{menu:"HOME › KITS",press:["L1","R2"],tags:"sound step swap"}],
+ ["Menu","Save your own kit","On the KITS page, A on the first row.","Saves the eight sounds on the tracks as MY KIT. Inside MY KITS, hold Y for a second to delete one.",{menu:"HOME › KITS",tags:"save kit my kit"}],
+ ["Menu","Load or save a song","Home, then SONGS. A loads, X saves.","",{menu:"HOME › SONGS",tags:"song save load"}],
+ ["Menu","Button help on the Brick","Home, then GUIDE.","Tabs MAIN, CYCLES, PUNCH, PATTERNS and MENU; L1 and R1 change the tab.",{menu:"HOME › GUIDE",tags:"guide help"}],
+ ["Recording","Record what you hear","Home, then RECORD, then A. Again to stop.","The menu closes so you can keep playing. A red frame runs round the screen and the time replaces MUTATED. Saved as a 32 bit float WAV in samples/recordings, where SAMPLES can load it back. brick-sync copies finished recordings to iCloud Drive/Brick Recordings.",{menu:"HOME › RECORD",press:["A"],tags:"record wav bounce tape audio"}]
+];
+
+DATA.bstill = [
+ ["Playing a voice","Move the left window","Move the left stick.","Sideways moves it, up and down makes it wider or narrower.",{move:["LS"],tags:"window move position width"}],
+ ["Playing a voice","Move the right window","Move the right stick.","The same way.",{move:["RS"],tags:"window move position width"}],
+ ["Playing a voice","Sound the left window","Hold L1.","It crawls through the window at its STRETCH, grains kept inside. Let go and it fades.",{hold:["L1"],tags:"play hold sound"}],
+ ["Playing a voice","Sound the right window","Hold R1.","",{hold:["R1"],tags:"play hold sound"}],
+ ["Playing a voice","Both windows at once","Hold L1 and R1.","Each window is its own player, with its own playhead, grains and settings.",{hold:["L1","R1"],tags:"both play"}],
+ ["Playing a voice","Keep a window sounding","Double tap L1 or R1.","Double tap again to let it go.",{press:["L1","L1"],same:true,x2:true,tags:"latch keep sustain"}],
+ ["Playing a voice","Keep the left window, hands free","Press A.","Again to let it go.",{press:["A"],tags:"latch keep"}],
+ ["Playing a voice","Let go of the voice","Press B.","",{press:["B"],tags:"release stop"}],
+ ["Playing a voice","Let go of every voice","Press START.","",{press:["START"],tags:"stop all release panic"}],
+ ["Playing a voice","Freeze","Press Y.","Again to let it crawl.",{press:["Y"],tags:"freeze hold frozen"}],
+ ["Playing a voice","Another voice","Press L2 or R2.","Three voices, each with two windows, in amber, coral and teal.",{press:["R2"],tags:"voice next previous"}],
+ ["Travel","Travel between the windows","Press X. Again to stop.","One playhead goes from the far edge of one window to the far edge of the other and back. Inside a window it crawls at that window's STRETCH, so a wide window is a long stay; across the gap it takes TIME.",{press:["X"],tags:"travel scan between"}],
+ ["Travel","Set one window while traveling","While traveling, press L1 or R1.","They only pick which window the sixteen settings belong to; travel goes on.",{badge:"traveling",press:["L1"],cheat:true,tags:"travel set window"}],
+ ["Travel","How long the trip takes","Turn TIME.","How long the gap between the windows takes, a quarter second to two minutes.",{badge:"traveling",knob:[4,"turn"],tags:"time travel speed"}],
+ ["Settings","Point at a setting","Use the D pad.","At any time. The sixteen belong to the window last played.",{press:["DPAD"],tags:"setting point cell"}],
+ ["Settings","Setting mode","Press SELECT. Again to go back to the windows.","On, the left stick points too and the right stick sets: it glides, faster the further, and stays where you leave it. The half of the screen the sticks aren't driving is dimmed.",{press:["SELECT"],move:["LS","RS"],cheat:true,tags:"edit setting mode select"}],
+ ["Settings","See an LFO at work","Nothing to press.","A setting an LFO moves shows its moving value, and a small square in the LFO's colour.",{tags:"lfo moving"}],
+ ["Patterns","Record a pattern","Press FN1 and FN2 together. Again to stop.","On any screen. A pattern keeps what your hands do: windows played and moved, travel, freeze, setting changes. A new one loops at exactly the length you recorded, up to ten minutes; recording again adds on top.",{press:["FN1","FN2"],same:true,tags:"pattern record rec"}],
+ ["Patterns","Work the strip from the play screen","Double tap FN1 (the left lit button).","An amber cursor appears on the strip of eight slots. The D pad picks a slot, A turns it on or off, X marks it for REC, holding Y clears it, a tap on FN2 records into it. B or FN1 twice gives the buttons back.",{press:["FN1","FN1"],same:true,x2:true,tags:"strip pattern slots"}],
+ ["Patterns","Record into a slot from the strip","With the strip open, tap FN2.","Tap FN2 again to stop.",{badge:"strip open",press:["FN2"],cheat:true,tags:"record strip"}],
+ ["Patterns","Undo","Hold FN2 (the right lit button) for a second.","Undoes the last take or clear.",{hold:["FN2"],cheat:true,tags:"undo"}],
+ ["Patterns","Turn a pattern off","On the strip or the PATTERNS page, press A on it.","It lets go of every voice it was playing. A playing slot is filled sage green and flashes each time its loop comes round.",{press:["A"],tags:"pattern off stop"}],
+ ["Patterns","The PATTERNS page","Home, then PATTERNS.","Each slot's lanes: lines where the windows sit, squares where they start, red for travel, aqua for freeze, cream dots for setting changes. A on or off, X marks for REC, hold Y clears.",{menu:"HOME › PATTERNS",tags:"patterns page lanes"}],
+ ["Patterns","Two patterns on the same thing","Nothing to press.","The higher slot wins.",{tags:"pattern priority"}],
+ ["Sounds","Load a sound into a voice","Home, then SOUNDS.","Up and down move through the sounds, each one plays as you rest on it; X plays it again, A loads it or opens a folder, B goes up, L2 and R2 pick the voice it loads into, the right stick jumps ten rows. New sounds from brick-sync show NEW until you open their folder.",{menu:"HOME › SOUNDS",tags:"load sample file browser preview new"}],
+ ["LFOs","The LFO page","Home, then LFO.","Sixteen LFOs shared by every voice. The left stick points at one of eight settings (SHAPE, SPEED, DEPTH, DIRECTION, PHASE, SMOOTH, RESTART, LINKS), the right stick changes it, L2 and R2 pick the LFO, Y goes to the matrix. L1 and R1 still play.",{menu:"HOME › LFO",tags:"lfo modulation shape speed"}],
+ ["LFOs","Connect an LFO to a setting","Home, then MATRIX.","The left stick picks an LFO, the right stick up and down picks what it moves, A connects or takes the link away, the right stick sideways sets the depth. A new link starts at +50. A on a window's name opens it.",{menu:"HOME › MATRIX",tags:"matrix link modulation route"}],
+ ["LFOs","LFO shapes","Nothing to press.","Twelve: sine, triangle, ramp up, ramp down, square, random, PERLIN, DRUNK, SPARSE, CHAOS, FRACTAL and MARKOV.",{tags:"shapes noise perlin markov chaos"}],
+ ["LFOs","Watch it","Home, then VISUALS.","A string across a circle for every link, following the LFOs and the real sound.",{menu:"HOME › VISUALS",tags:"visuals visualizer watch"}],
+ ["Recording","Record what you hear","Home, then RECORD, then A. Again to stop.","The menu closes so you can keep playing. A red frame runs round the screen and the time replaces STILL. Saved as a 32 bit float WAV in samples/recordings, where SOUNDS can load it back. brick-sync copies finished recordings to iCloud Drive/Brick Recordings.",{menu:"HOME › RECORD",press:["A"],tags:"record wav bounce tape audio"}],
+ ["Setup","Levels and scanlines","Home, then SETTINGS.","MASTER, PREVIEW and SCANLINES.",{menu:"HOME › SETTINGS",tags:"master volume preview scanlines"}],
+ ["Setup","Button help on the Brick","Home, then GUIDE.","Tabs PLAY, SETTING, SOUNDS, PATTERNS, LFO and MATRIX.",{menu:"HOME › GUIDE",tags:"guide help"}],
+ ["Setup","Quit","Press SELECT and START together.","",{press:["SELECT","START"],same:true,cheat:true,tags:"quit exit close"}]
+];
+
 const APPS = {
   mutated:{name:"Mutated",grid:mutatedGrid,note:"Rows 1 to 6 are the tracks on the current page: T1 to T6 on page C, T7 to T12 on page T. Row 7 is the cycle row. Keys 4 to 7 on the bottom row are step pages.",src:"From the Mutated README and code, Nov 25, 2026 (includes mutes and whole page changes)."},
   cb:{name:"Circuit Breaker",grid:cbGrid,note:"Rows 1 to 4 are the strips of loops 1 to 4, each laid out the same way and ending at OUT, as on the screen. Rows 5 to 8 transpose loops 1 to 4. Columns 9, 10 and 15 stay dark.",src:"From the Circuit Breaker README, Nov 25, 2026."},
   fractured:{name:"Fractured",grid:frGrid,note:"Column 1 is velocity, columns 2 to 8 the in key keyboard. Patterns and pages sit where they do in Circuit Breaker.",src:"From the Fractured README, Nov 24, 2026 (RIPL renamed TAPE)."},
-  still:{name:"Still",grid:stillGrid,note:"Rows 1 to 6 are voices 1 to 6, each key a position in that voice's sound. Row 7 is patterns 1 to 16. On the real grid only each voice's position lights.",src:"From Still's code as of Nov 26, 2026 (spray, LIFT, LOOM and PSETs included)."}
+  still:{name:"Still",grid:stillGrid,note:"Rows 1 to 6 are voices 1 to 6, each key a position in that voice's sound. Row 7 is patterns 1 to 16. On the real grid only each voice's position lights.",src:"From Still's code as of Nov 26, 2026 (spray, LIFT, LOOM and PSETs included)."},
+  bmutated:{name:"Mutated",brick:true,note:"The TrimUI Brick Pro, drawn as a map rather than to scale. Holds live on the shoulders so both thumbs stay on the sticks. Eight tracks of sixteen steps on screen, the 4 by 4 pad below them.",src:"From Mutated for the Brick's code and design notes (trimui-apps), Dec 7, 2026."},
+  bstill:{name:"Still",brick:true,note:"The TrimUI Brick Pro, drawn as a map rather than to scale. Each stick moves a window over the sound; the shoulders play the windows. Three voices, two windows each, the sixteen settings on screen.",src:"From Still for the Brick's code and design notes (trimui-apps), Dec 7, 2026."}
 };
-const ORDER = ["mutated","cb","fractured","still"];
+Object.keys(APPS).forEach(k => APPS[k].device = APPS[k].brick ? "brick" : "norns");
+const DEVICES = {norns:{name:"Norns",order:["mutated","cb","fractured","still"],hw:"GRID_128 / OXI_E16"}, brick:{name:"Brick",order:["bmutated","bstill"],hw:"TRIMUI BRICK PRO / SCREEN PAD"}};
+const ORDER = [...DEVICES.norns.order, ...DEVICES.brick.order];
+const dorder = () => DEVICES[state.device].order;
 
 /* build entries, knobs included */
 const ENTRIES = [];
@@ -560,7 +762,8 @@ ORDER.forEach(app => {
   DATA[app].forEach(([s,t,how,d,c]) => ENTRIES.push({app,s,t,how,d,...(c||{})}));
   Object.entries(E16[app]).forEach(([layer,knobs]) => knobs.forEach((k,i) => {
     if (!k[0] || !k[2]) return;
-    ENTRIES.push({app,s:"E16 knobs",t:k[0] + ", " + k[1],how:"Knob " + (i+1) + (Object.keys(E16[app]).length > 1 ? ", " + layer : ""),d:k[2],knob:[i+1,"turn"],layer,kref:true,tags:"knob e16 " + k[0]});
+    if (APPS[app].brick) ENTRIES.push({app,s:"Pad cells",t:k[0] + ", " + k[1],how:"Cell " + (i+1) + (Object.keys(E16[app]).length > 1 ? ", " + layer : ""),d:k[2],knob:[i+1,"turn"],layer,kref:true,tags:"cell pad setting " + k[0]});
+    else ENTRIES.push({app,s:"E16 knobs",t:k[0] + ", " + k[1],how:"Knob " + (i+1) + (Object.keys(E16[app]).length > 1 ? ", " + layer : ""),d:k[2],knob:[i+1,"turn"],layer,kref:true,tags:"knob e16 " + k[0]});
   }));
 });
 ENTRIES.forEach((e,i) => { e.id = i; e.hay = {t:(e.t).toLowerCase(), tags:(e.tags||"").toLowerCase() + " " + (e.badge||"").toLowerCase(), how:e.how.toLowerCase(), d:(e.d + " " + e.s).toLowerCase()}; });
@@ -589,14 +792,17 @@ function variants(w){
   return [...new Set([w, st.length >= 3 ? st : w, ...base])];
 }
 function parse(q){
-  let app = null; const toks = [];
+  let app = null, dev = null; const toks = [];
   q.toLowerCase().replace(/[^\w\s▲▼]/g," ").split(/\s+/).filter(Boolean).forEach(w => {
+    if ((w === "brick" || w === "trimui" || w === "norns") && !dev) { dev = w === "norns" ? "norns" : "brick"; return; }
     if (APPWORD[w] && !app) { app = APPWORD[w]; return; }
     if (STOP.has(w)) return;
     if (w.length < 2) return;
     toks.push(w);
   });
-  return {app, toks};
+  const d = dev || state.device;
+  if (app && d === "brick") app = APPS["b" + app] ? "b" + app : app;
+  return {app, dev, toks};
 }
 const W = {t:6,tags:5,how:3,d:1};
 function wordHit(hay, v){ return v.length <= 3 ? new RegExp("\\b" + v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "\\b").test(hay) : hay.includes(v); }
@@ -615,20 +821,22 @@ function score(e, toks){
 /* ---------- rendering ---------- */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let state = {app:null, q:"", active:null, pick:null, layer:null};
+let state = {app:null, q:"", active:null, pick:null, layer:null, device:"norns"};
 let markRe = null;
 function hl(s){ const t = esc(s); return markRe ? t.replace(markRe, m => "<mark>" + m + "</mark>") : t; }
 
+const kid = k => Array.isArray(k) ? k[0] + "," + k[1] : k;
 function marks(e){
   const m = {};
-  (e.hold||[]).forEach(k => m[k[0]+","+k[1]] = ["hold","H"]);
-  (e.press||[]).forEach((k,i) => m[k[0]+","+k[1]] = ["press", e.x2 ? "2x" : e.same ? "1" : String(i+1)]);
+  (e.hold||[]).forEach(k => m[kid(k)] = ["hold","H"]);
+  (e.press||[]).forEach((k,i) => m[kid(k)] = ["press", e.x2 ? "2x" : e.same ? "1" : String(i+1)]);
+  (e.move||[]).forEach(k => { if (!m[k]) m[k] = ["press","↕"]; });
   return m;
 }
 function keyStyle(k){ const t = k.tint==null ? .85 : k.tint, g = G(k.grp);
   return "background:color-mix(in srgb, " + g + " " + Math.round(6 + t*16) + "%, #100E0C);border-color:color-mix(in srgb, " + g + " " + Math.round(35 + t*55) + "%, #100E0C);color:color-mix(in srgb, " + g + " " + Math.round(55 + t*45) + "%, #EDE3C8)"; }
-const ACC = {mutated:"var(--green)", cb:"var(--red)", fractured:"var(--cyan)", still:"var(--amber)"};
-const CODE = {mutated:"MUTATED / 12 TRK", cb:"CIRCUIT_BREAKER / 4 STRIP", fractured:"FRACTURED / 4 LOOP", still:"STILL / 6 VOICE"};
+const ACC = {mutated:"var(--green)", cb:"var(--red)", fractured:"var(--cyan)", still:"var(--amber)", bmutated:"var(--green)", bstill:"var(--amber)"};
+const CODE = {mutated:"MUTATED / 12 TRK", cb:"CIRCUIT_BREAKER / 4 STRIP", fractured:"FRACTURED / 4 LOOP", still:"STILL / 6 VOICE", bmutated:"MUTATED / 8 TRK", bstill:"STILL / 3 VOICE"};
 
 /* keys that work the same way share a zone, so a move shown on one example key belongs to all of them */
 function zone(app, r, c){
@@ -647,9 +855,10 @@ function zone(app, r, c){
   if (app === "still"){ if (r <= 6) return "voice"; if (r === 7) return "pat"; if (r === 8 && c <= 6) return "sel"; }
   return "k" + r + "," + c;
 }
+const zoneK = (app, k) => APPS[app].brick ? k : zone(app, k[0], k[1]);
 const GLYPH = {};
 ORDER.forEach(app => {
-  const z = {}; const add = (k, g) => { const id = zone(app, k[0], k[1]); (z[id] = z[id] || new Set()).add(g); };
+  const z = {}; const add = (k, g) => { const id = zoneK(app, k); (z[id] = z[id] || new Set()).add(g); };
   ENTRIES.filter(e => e.app === app).forEach(e => {
     const h = e.hold || [], p = e.press || [];
     const combo = h.length && (p.length || e.knob || h.length > 1);
@@ -659,10 +868,12 @@ ORDER.forEach(app => {
   });
   GLYPH[app] = z;
 });
+function glyphsB(app, id){ const s = GLYPH[app][id]; return s ? ["2×","H","+","&"].filter(g => s.has(g)).join(" ") : ""; }
 function glyphs(app, r, c){ const s = GLYPH[app][zone(app, r, c)]; return s ? ["2×","H","+","&"].filter(g => s.has(g)).join(" ") : ""; }
 
 function usesPick(e, p){
   if (e.app !== state.app) return false;
+  if (p.type === "key" && APPS[e.app].brick) return [...(e.hold||[]), ...(e.press||[]), ...(e.move||[])].includes(p.id) || (p.id === "RS" && e.knob && !e.kref && !(e.move||[]).length);
   if (p.type === "key"){ const z = zone(e.app, p.r, p.c); return (e.anyZone || []).includes(z) || [...(e.hold||[]), ...(e.press||[])].some(k => zone(e.app, k[0], k[1]) === z); }
   return e.knob && e.knob[0] === p.n && (!e.layer || e.layer === p.layer || !e.kref);
 }
@@ -689,11 +900,27 @@ function drawGrid(){
   $("grid").innerHTML = h;
   drawPairs();
 }
-const KNOBMARK = {mutated:{4:"●"}, cb:{2:"+"}, fractured:{}, still:{3:"●",9:"●"}};
+function drawBrick(){
+  const a = state.app, info = brickInfo(a), e = state.active != null ? ENTRIES[state.active] : null, m = e ? marks(e) : {};
+  const partner = {};
+  if (state.pick && state.pick.type === "key" && !e) pickMoves().forEach(x => [...(x.hold||[]), ...(x.press||[]), ...(x.move||[])].forEach(k => { if (k !== state.pick.id) partner[k] = 1; }));
+  let h = '<div class="bbody"></div><div class="bscreen"><b>' + esc(APPS[a].name.toUpperCase()) + '</b><span>' + (a === "bmutated" ? "8 tracks × 16 steps<br>the 4 × 4 pad below them" : "the sound and its two windows<br>the 16 settings below") + "</span></div>";
+  BCTL.forEach(([id, t, sub, x, y, w, hh]) => {
+    const k = info[id], mk = m[id], picked = state.pick && state.pick.type === "key" && state.pick.id === id;
+    const round = /^(X|Y|A|B|LS|RS)$/.test(id), gl = glyphsB(a, id);
+    const cls = "bk" + (round ? " round" : "") + (id === "HOME" || id === "SELECT" || id === "START" ? " side" : "") + (mk ? " " + mk[0] : "") + (picked ? " picked" : "") + (!mk && partner[id] ? " partner" : "");
+    const pos = "left:" + x + "%;top:" + (y / 1.42) + "%;width:" + w + "%;height:" + (hh / 1.42) + "%;";
+    h += '<button type="button" class="' + cls + '" data-id="' + id + '" aria-label="' + esc(t + " " + (k.s || "")) + '" style="' + pos + (mk ? "" : keyStyle(k)) + '">' +
+      (gl && !mk ? '<span class="gl">' + gl + "</span>" : "") + (mk ? '<span class="hn">' + mk[1] + "</span>" : "") + '<span class="t">' + esc(t) + "</span>" + (k.s && !mk ? '<span class="s">' + esc(k.s) + "</span>" : "") + "</button>";
+  });
+  $("brick").innerHTML = h;
+}
+const KNOBMARK = {mutated:{4:"●"}, cb:{2:"+"}, fractured:{}, still:{3:"●",9:"●"}, bmutated:{}, bstill:{}};
 function drawE16(){
   const a = state.app, layers = Object.keys(E16[a]), e = state.active != null ? ENTRIES[state.active] : null;
   $("layers").innerHTML = layers.length > 1 ? layers.map(l => '<button type="button" aria-pressed="' + (l === state.layer) + '" data-l="' + esc(l) + '">' + esc(l) + "</button>").join("") : "";
-  const ring = state.layer === layers[0] ? "var(--amberd)" : state.layer === "LOOM mode" ? "var(--cyan)" : "var(--violet)";
+  const ring = state.layer === layers[0] ? "var(--amberd)" : state.layer === "LOOM mode" || / R1$/.test(state.layer) ? "var(--cyan)" : state.layer === "Step" ? "var(--yellow)" : "var(--violet)";
+  const brick = APPS[a].brick;
   $("layers").style.setProperty("--ring", ring);
   const knobPartners = new Set();
   if (state.pick && state.pick.type === "key" && !e) pickMoves().forEach(x => { if (x.knob && (!x.layer || x.layer === state.layer)){ if (/knobs\b/i.test(x.how) && x.knob[1] === "turn") for (let i = 1; i <= 16; i++) knobPartners.add(i); else knobPartners.add(x.knob[0]); } });
@@ -701,15 +928,17 @@ function drawE16(){
     const n = i+1, on = e && e.knob && e.knob[0] === n, picked = state.pick && state.pick.type === "knob" && state.pick.n === n;
     if (!k[0]) return '<div class="knob empty" style="--ring:' + ring + '"></div>';
     const partner = !e && !picked && knobPartners.has(n);
-    const loomOnly = state.layer === "LOOM mode";
+    const loomOnly = state.layer === "LOOM mode" || brick;
     const mark = n === 16 && !loomOnly ? "● REC" : (state.layer === layers[0] || (a === "still" && n === 3)) ? (KNOBMARK[a][n] || "") : "";
     return '<button type="button" class="knob' + (on ? " hl" : "") + (picked ? " picked" : "") + (partner ? " partner" : "") + (n === 16 && !loomOnly ? " rec" : "") + '" data-n="' + n + '" style="--ring:' + ring + '" aria-label="Knob ' + n + " " + esc(k[0]) + '">' + (mark && !on ? '<span class="km">' + mark + "</span>" : "") +
-      (on ? '<span class="hn">' + (e.knob[1] === "turn" ? "↻" : "●") + "</span>" : "") + '<span class="t">' + esc(k[0]) + '</span><span class="s">' + esc(k[1]) + "</span></button>";
+      (on ? '<span class="hn">' + (brick ? "↕" : e.knob[1] === "turn" ? "↻" : "●") + "</span>" : "") + '<span class="t">' + esc(k[0]) + '</span><span class="s">' + esc(k[1]) + "</span></button>";
   }).join("");
   $("enote").textContent = KNOBNOTE[a];
 }
 const LEGEND = '<div class="legend"><span><b>2×</b> double tap</span><span><b>H</b> hold while pressing another key</span><span><b>+</b> press while holding another key</span><span><b>&amp;</b> press together</span><span>bracket: two keys used together</span><span><b>●</b> knob push does something</span><span><b style="color:var(--red)">● REC</b> hold knob 16 a second to record audio</span>' +
   '<span><i style="background:var(--amber)">H</i>hold</span><span><i style="background:var(--cream)">1</i>press in order</span><span><i style="background:var(--cream);border-radius:50%">↻</i>turn</span><span><i style="background:var(--cream);border-radius:50%">●</i>push</span></div>';
+const LEGEND_B = '<div class="legend"><span><b>2×</b> double tap</span><span><b>H</b> hold while pressing another button</span><span><b>+</b> press while holding another button</span><span><b>&amp;</b> press together</span>' +
+  '<span><i style="background:var(--amber)">H</i>hold</span><span><i style="background:var(--cream)">1</i>press in order</span><span><i style="background:var(--cream)">↕</i>move a stick</span><span><i style="background:var(--cream)">↕</i>on a cell: set it with R STICK</span></div>';
 function drawInsp(){
   const e = state.active != null ? ENTRIES[state.active] : null, p = state.pick;
   let h = "";
@@ -718,10 +947,11 @@ function drawInsp(){
     h += '<div><div class="ih">' + esc(p.title) + " · " + list.length + (list.length === 1 ? " move" : " moves") + '</div>' + (p.info ? '<div class="ii">' + esc(p.info) + "</div>" : "") + "</div>";
     h += '<ul class="moves">' + list.map(x => '<li><button type="button" class="' + (state.active === x.id ? "on" : "") + '" data-id="' + x.id + '"><span><b>' + esc(x.t) + "</b>" + (x.badge ? " (" + esc(x.badge) + ")" : "") + ": " + esc(x.how) + "</span></button></li>").join("") + "</ul>";
   }
-  if (e && !(p && pickMoves().includes(e))) h += '<div class="det">' + (e.badge ? '<span class="badge" style="margin-left:0">' + esc(e.badge) + "</span><br>" : "") + '<span class="it">' + esc(e.t) + '</span><div class="how">' + esc(e.how) + (e.norns ? '<span class="chip">' + esc(e.norns) + "</span>" : "") + "</div>" + (e.d ? "<p>" + esc(e.d) + "</p>" : "") + "</div>";
+  if (e && !(p && pickMoves().includes(e))) h += '<div class="det">' + (e.badge ? '<span class="badge" style="margin-left:0">' + esc(e.badge) + "</span><br>" : "") + '<span class="it">' + esc(e.t) + '</span><div class="how">' + esc(e.how) + (e.norns || (e.menu && APPS[e.app].brick) ? '<span class="chip">' + esc(e.norns || e.menu) + "</span>" : "") + "</div>" + (e.d ? "<p>" + esc(e.d) + "</p>" : "") + "</div>";
   if (e && p && pickMoves().includes(e) && e.d) h += '<div class="ii">' + esc(e.d) + "</div>";
-  if (!e && !p) h += '<div class="ii">Tap any key or knob to list everything it does. Marks in a key\'s corner show how it combines with other keys.</div>';
-  $("insp").innerHTML = h + LEGEND;
+  const brick = APPS[state.app].brick;
+  if (!e && !p) h += '<div class="ii">' + (brick ? "Tap any button or cell to list everything it does. Marks in a button\'s corner show how it combines with others." : "Tap any key or knob to list everything it does. Marks in a key\'s corner show how it combines with other keys.") + "</div>";
+  $("insp").innerHTML = h + (brick ? LEGEND_B : LEGEND);
 }
 
 /* brackets under pairs of fixed keys used together, such as DUB and SPD */
@@ -729,6 +959,7 @@ const PAIRNAME = {mutated:{"8,1|8,2":"SLOTS","8,9|8,10":"CYCLE MODE","8,12|8,13"
 function drawPairs(){
   const a = state.app, wrap = $("grid").parentElement;
   wrap.querySelectorAll(".pair").forEach(n => n.remove());
+  if (!a || APPS[a].brick) return;
   Object.entries(PAIRNAME[a] || {}).forEach(([key, name]) => {
     const [p1, p2] = key.split("|"), k1 = $("grid").querySelector('[data-r="' + p1.split(",")[0] + '"][data-c="' + p1.split(",")[1] + '"]'), k2 = $("grid").querySelector('[data-r="' + p2.split(",")[0] + '"][data-c="' + p2.split(",")[1] + '"]');
     if (!k1 || !k2) return;
@@ -747,7 +978,7 @@ function results(){
   markRe = null;
   let list, title, loose = false;
   if (toks.length){
-    const pool = ENTRIES.filter(e => !app || e.app === app);
+    const pool = ENTRIES.filter(e => app ? e.app === app : APPS[e.app].device === state.device);
     let scored = pool.map(e => ({e, ...score(e, toks)}));
     let hits = scored.filter(x => x.all && x.total > 0);
     if (!hits.length){ hits = scored.filter(x => x.total > 0); loose = true; }
@@ -755,10 +986,10 @@ function results(){
     list = hits.map(x => x.e);
     const words = [...new Set(toks.flatMap(t => [t, stem(t)]))].filter(w => w.length >= 3).sort((a,b) => b.length - a.length);
     if (words.length) markRe = new RegExp("(" + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|") + ")", "gi");
-    title = (loose ? "Closest matches for " : "Results for ") + "“" + state.q.trim() + "”" + (app ? " in " + APPS[app].name : "");
+    title = (loose ? "Closest matches for " : "Results for ") + "“" + state.q.trim() + "”" + (app ? " in " + APPS[app].name : " on " + DEVICES[state.device].name);
   } else {
-    list = ENTRIES.filter(e => !app || e.app === app);
-    title = app ? APPS[app].name + ": everything" : "Everything";
+    list = ENTRIES.filter(e => app ? e.app === app : APPS[e.app].device === state.device);
+    title = app ? APPS[app].name + ": everything" : DEVICES[state.device].name + ": everything";
   }
   return {list, title, app, grouped: !toks.length};
 }
@@ -766,7 +997,7 @@ function row(e, showApp){
   return '<button type="button" class="row' + (state.active === e.id ? " on" : "") + '" data-id="' + e.id + '" style="--sc:' + ACC[e.app] + '">' +
     (showApp ? '<span class="app">' + (state.app === e.app ? "" : esc(APPS[e.app].name) + " · ") + esc(e.s) + "</span>" : "") +
     '<span class="rt">' + hl(e.t) + (e.badge ? '<span class="badge">' + esc(e.badge) + "</span>" : "") + "</span>" +
-    '<span class="rw">' + hl(e.how) + (e.norns ? '<span class="chip">' + esc(e.norns) + "</span>" : "") + "</span>" +
+    '<span class="rw">' + hl(e.how) + (e.norns || (e.menu && APPS[e.app].brick) ? '<span class="chip">' + esc(e.norns || e.menu) + "</span>" : "") + "</span>" +
     (e.d ? '<span class="rd">' + hl(e.d) + "</span>" : "") + "</button>";
 }
 function panel(title, sub, color, inner){
@@ -779,7 +1010,7 @@ function render(){
   let h = "";
   if (!list.length) h = '<div class="empty-state">Nothing matches. Try fewer words, or a knob or key name such as REC, LEN or SPRD.</div>';
   else if (grouped){
-    (app ? [app] : ORDER).forEach(a => {
+    (app ? [app] : dorder()).forEach(a => {
       const mine = list.filter(e => e.app === a);
       [...new Set(mine.map(e => e.s))].forEach(s => {
         const items = mine.filter(e => e.s === s);
@@ -790,12 +1021,13 @@ function render(){
   $("results").innerHTML = h;
   const rs = $("reset"); if (rs) rs.onclick = () => { state.q = ""; $("q").value = ""; state.active = null; renderAll(); };
 }
-function drawBoard(){ drawGrid(); drawE16(); drawInsp(); }
+function drawBoard(){ if (APPS[state.app].brick) drawBrick(); else drawGrid(); drawE16(); drawInsp(); }
 
 /* ---------- cheat sheet: only the combinations and hidden moves ---------- */
 const ZNAME = {track:"step", cycle:"cycle", steppage:"step page", loop:"loop key", box:"box", out:"OUT", clr:"CLR", pat:"pattern", play:"PLAY", pitch:"pitch key", page:"PG",
   vel:"velocity key", kbd:"note key", fader:"fader key", voice:"voice key", sel:"select key"};
 function keyName(e, k){
+  if (APPS[e.app].brick) return BNAME[k] || k;
   const z = zone(e.app, k[0], k[1]), g = APPS[e.app].grid()[k[0]-1][k[1]-1];
   if (e.app === "mutated" && k[0] === 1 && /slot/.test(e.badge || "")) return "slot";
   if (z === "page" || z === "steppage" || z === "sendsel" || z.startsWith("k")) return g ? (g.t || g.s) : "key";
@@ -806,6 +1038,7 @@ function isCheat(e){
   if (e.kref) return false;
   if (e.cheat) return true;
   const h = e.hold || [], p = e.press || [];
+  if (APPS[e.app].brick) return h.length > 0 || e.x2 || p.length > 1 || !!e.menu;
   return h.length > 0 || e.x2 || p.length > 1 || (e.knob && e.knob[1] === "push") || (e.norns && /hold|\+|let go|right|K\d/i.test(e.norns));
 }
 function names(e, list){ const out = []; list.forEach(k => { const n = keyName(e, k); if (out[out.length-1] !== n) out.push(n); }); return out; }
@@ -822,7 +1055,11 @@ function comboHTML(e){
     if (more && p.length === 1 && /^[a-z]/.test(p[0]) && (e.press || []).length > 2 && /then/i.test(e.how)) pr = chip(p[0]) + " then " + chip(p[0] + "s");
   }
   if (pr) parts.push((h.length ? "→ " : "") + pr);
-  if (e.knob){
+  if (e.move && e.move.length) parts.push((parts.length ? "+ " : "") + e.move.map(k => chip("↕ " + BNAME[k], "k")).join(" "));
+  if (e.knob && APPS[e.app].brick){
+    const layer = e.layer || Object.keys(E16[e.app])[0], kn = E16[e.app][layer][e.knob[0]-1][0];
+    parts.push((parts.length ? "+ " : "") + chip("↕ " + kn, "k"));
+  } else if (e.knob){
     const layer = e.layer || Object.keys(E16[e.app])[0], kn = E16[e.app][layer][e.knob[0]-1][0];
     const rec = e.knob[0] === 16 && e.knob[1] === "push" && /tape|record/i.test(e.t);
     let t;
@@ -835,11 +1072,11 @@ function comboHTML(e){
     parts.push((h.length || pr ? (h.length && !pr ? "→ " : "+ ") : "") + chip(t, rec ? "r" : "k") + (layer !== Object.keys(E16[e.app])[0] && layer !== "Select held" ? ' <i>(' + esc(layer) + ")</i>" : ""));
   }
   if (e.norns) parts.push((parts.length ? "+ " : "") + chip(e.norns, "n"));
-  if (e.menu) parts.push(chip(e.menu, "n"));
+  if (e.menu) parts.unshift(chip(e.menu, "n") + (parts.length ? " →" : ""));
   return parts.join(" ");
 }
 function drawSheet(){
-  const apps = state.app ? [state.app] : ORDER;
+  const apps = state.app ? [state.app] : dorder();
   let h = "", count = 0;
   apps.forEach(a => {
     const mine = ENTRIES.filter(e => e.app === a && isCheat(e));
@@ -852,35 +1089,47 @@ function drawSheet(){
     });
   });
   $("sheet").innerHTML = h;
-  $("stitle").textContent = state.app ? APPS[state.app].name + ": cheat sheet" : "Cheat sheets: all apps";
+  $("stitle").textContent = (state.app ? APPS[state.app].name + ": cheat sheet" : "Cheat sheets: all apps") + " · " + DEVICES[state.device].name;
   $("scount").textContent = count + " COMBOS";
 }
 function setHash(){
-  const h = (state.app || "") + (state.view === "board" ? (state.app ? "-full" : "full") : "");
+  const base = state.app || (state.device === "brick" ? "brick" : "");
+  const h = base + (state.view === "board" ? (base ? "-full" : "full") : "");
   try { history.replaceState(null, "", h ? "#" + h : location.pathname); } catch (err) {}
-  try { localStorage.setItem("norns-manual-view", state.view); } catch (err) {}
+  try { localStorage.setItem("norns-manual-view", state.view); localStorage.setItem("sonic-manual-device", state.device); } catch (err) {}
 }
+const SKEY = {norns:$("skey").innerHTML,
+  brick:'<span><span class="kc h">L1</span> hold</span><span><span class="kc">A</span> press</span><span>→ while holding, press</span><span><span class="kc">2× L1</span> double tap</span><span><span class="kc k">↕ R STICK</span> move a stick</span><span><span class="kc k">↕ LEVEL</span> point at a cell, set it with R STICK</span><span><span class="kc n">HOME › RECORD</span> in the Home menu</span><span>Tap a line to see it lit on the Brick.</span>'};
+const TRIES = {norns:["mutated mutes","copy a step","skip cycles","clear a pattern","circuit breaker feedback","still spray","loom keep","fractured undo","record knob movement","save song"],
+  brick:["lock a step","mutate a cycle","live punch","copy","pattern strip","travel","freeze","lfo matrix","record wav","load a kit"]};
 function renderAll(){
   const a = state.app;
-  $("chips").innerHTML = [["", "All apps"], ...ORDER.map(k => [k, APPS[k].name])].map(([k,n]) => '<button type="button" data-app="' + k + '" aria-pressed="' + ((state.app || "") === k) + '" style="--c:' + (k ? ACC[k] : "var(--amber)") + '">' + esc(n) + "</button>").join("");
+  $("devs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === state.device));
+  $("skey").innerHTML = SKEY[state.device];
+  $("tries").innerHTML = "<span>TRY</span>" + TRIES[state.device].map(t => '<button type="button">' + esc(t) + "</button>").join("");
+  $("q").placeholder = "search: " + TRIES[state.device][0];
+  $("chips").innerHTML = [["", "All apps"], ...dorder().map(k => [k, APPS[k].name])].map(([k,n]) => '<button type="button" data-app="' + k + '" aria-pressed="' + ((state.app || "") === k) + '" style="--c:' + (k ? ACC[k] : "var(--amber)") + '">' + esc(n) + "</button>").join("");
   const sheet = state.view === "sheet";
   $("views").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.view));
   $("sheetwrap").hidden = !sheet; $("anscol").hidden = sheet;
   $("boardwrap").hidden = !a || sheet;
   document.documentElement.style.setProperty("--acc", a ? ACC[a] : "var(--amber)");
-  if (a){ $("note").textContent = APPS[a].note; $("appcode").textContent = CODE[a]; }
-  $("src").textContent = a ? APPS[a].src : ORDER.map(k => APPS[k].src).join(" ");
+  if (a){ $("note").textContent = APPS[a].note; $("appcode").textContent = CODE[a]; $("hwcode").textContent = DEVICES[APPS[a].device].hw;
+    const brick = !!APPS[a].brick; $("gridwrap").hidden = brick; $("brickwrap").hidden = !brick; document.querySelector(".board-in").classList.toggle("isbrick", brick); }
+  $("src").textContent = a ? APPS[a].src : dorder().map(k => APPS[k].src).join(" ");
   if (sheet){ drawSheet(); return; }
   if (a){ if (!E16[a][state.layer]) state.layer = Object.keys(E16[a])[0]; drawBoard(); }
   render();
 }
 function setApp(a){
+  if (a) state.device = APPS[a].device;
   state.app = a || null; state.active = null; state.pick = null; state.layer = a ? Object.keys(E16[a])[0] : null;
   setHash();
   try { localStorage.setItem("norns-manual-app", a || ""); } catch (err) {}
   renderAll();
 }
 function choose(e, scroll){
+  state.device = APPS[e.app].device;
   if (state.app !== e.app){ state.app = e.app; state.pick = null; }
   state.view = "board"; setHash();
   state.active = state.active === e.id ? null : e.id;
@@ -891,13 +1140,14 @@ function choose(e, scroll){
 }
 
 /* ---------- events ---------- */
-$("tries").insertAdjacentHTML("beforeend", ["mutated mutes","copy a step","skip cycles","clear a pattern","circuit breaker feedback","still spray","loom keep","fractured undo","record knob movement","save song"].map(t => '<button type="button">' + esc(t) + "</button>").join(""));
 $("tries").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; $("q").value = b.textContent; onSearch(); $("q").focus(); });
 let timer;
 function onSearch(){
   state.q = $("q").value; state.active = null;
-  const {app} = parse(state.q);
+  const {app, dev} = parse(state.q);
   if (state.q.trim()) state.view = "board";
+  if (dev && dev !== state.device){ state.device = dev; if (state.app && APPS[state.app].device !== dev){ state.app = null; state.pick = null; } }
+  if (app){ state.device = APPS[app].device; }
   if (app && app !== state.app){ state.app = app; state.pick = null; state.layer = Object.keys(E16[app])[0]; }
   setHash();
   renderAll();
@@ -907,6 +1157,22 @@ $("qx").addEventListener("click", () => { $("q").value = ""; onSearch(); $("q").
 $("views").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; state.view = b.dataset.v; state.active = null; state.pick = null; setHash(); renderAll(); scrollTo(0, 0); });
 $("sheet").addEventListener("click", ev => { const b = ev.target.closest(".cs"); if (!b) return; state.pick = null; state.active = null; choose(ENTRIES[+b.dataset.id], false); scrollTo(0, 0); });
 $("chips").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) setApp(b.dataset.app); });
+$("devs").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b || b.dataset.d === state.device) return;
+  state.device = b.dataset.d;
+  /* the same app on the other device, if it has one, else all apps */
+  const twin = state.app ? (state.device === "brick" ? "b" + state.app : state.app.replace(/^b/, "")) : null;
+  setApp(twin && APPS[twin] && APPS[twin].device === state.device ? twin : null); });
+$("brick").addEventListener("click", ev => {
+  const b = ev.target.closest("button.bk"); if (!b) return;
+  const id = b.dataset.id, k = brickInfo(state.app)[id];
+  const same = state.pick && state.pick.type === "key" && state.pick.id === id && state.active == null;
+  state.active = null;
+  state.pick = same ? null : {type:"key", id, title:k.t + (k.s ? " (" + k.s + ")" : ""), info:k.i || ""};
+  /* buttons that change what the pad shows switch it, as on the Brick */
+  if (state.app === "bmutated" && id === "L1") state.layer = (state.layer.startsWith("Track") ? "Step" : "Track") + (/ R1$/.test(state.layer) ? " R1" : "");
+  if (state.app === "bmutated" && id === "R1") state.layer = / R1$/.test(state.layer) ? state.layer.replace(/ R1$/, "") : state.layer + " R1";
+  drawBoard();
+});
 $("layers").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; state.layer = b.dataset.l; drawE16(); });
 $("grid").addEventListener("click", ev => {
   const b = ev.target.closest("button.key"); if (!b) return;
@@ -934,17 +1200,18 @@ $("insp").addEventListener("click", ev => { const b = ev.target.closest(".moves 
   if (state.active != null && (g.top < top || g.bottom > innerHeight)) $("grid").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); });
 $("results").addEventListener("click", ev => { const b = ev.target.closest(".row"); if (!b) return; state.pick = null; choose(ENTRIES[+b.dataset.id], true); });
 document.addEventListener("keydown", ev => { if (ev.key === "/" && document.activeElement !== $("q")){ ev.preventDefault(); $("q").focus(); } });
-function fromHash(){ const h = location.hash.replace("#",""), full = /(^|-)full$/.test(h), a = h.replace(/-?full$/, ""); return {app: APPS[a] ? a : null, view: h ? (full ? "board" : "sheet") : null}; }
-window.addEventListener("hashchange", () => { const h = fromHash(); if (h.app !== state.app || (h.view && h.view !== state.view)){ state.view = h.view || "sheet"; setApp(h.app); } });
+function fromHash(){ const h = location.hash.replace("#",""), full = /(^|-)full$/.test(h), a = h.replace(/-?full$/, ""); return {app: APPS[a] ? a : null, dev: APPS[a] ? APPS[a].device : DEVICES[a] ? a : null, view: h ? (full ? "board" : "sheet") : null}; }
+window.addEventListener("hashchange", () => { const h = fromHash(); if (h.app !== state.app || (h.dev && h.dev !== state.device) || (h.view && h.view !== state.view)){ state.view = h.view || "sheet"; if (h.dev) state.device = h.dev; setApp(h.app); } });
 
 const hs = fromHash();
 let start = hs.app;
 state.view = hs.view || "sheet";
-if (!location.hash){ try { const s = localStorage.getItem("norns-manual-app"); if (APPS[s]) start = s; const v = localStorage.getItem("norns-manual-view"); if (v === "board" || v === "sheet") state.view = v; } catch (err) {} }
+if (hs.dev) state.device = hs.dev;
+if (!location.hash){ try { const d = localStorage.getItem("sonic-manual-device"); if (DEVICES[d]) state.device = d; const s = localStorage.getItem("norns-manual-app"); if (APPS[s] && APPS[s].device === state.device) start = s; const v = localStorage.getItem("norns-manual-view"); if (v === "board" || v === "sheet") state.view = v; } catch (err) {} }
 state.app = start; state.layer = start ? Object.keys(E16[start])[0] : null;
 const setTop = () => document.documentElement.style.setProperty("--bartop", ($("bar").offsetHeight + 12) + "px");
 new ResizeObserver(setTop).observe($("bar"));
-new ResizeObserver(() => { if (state.app) drawPairs(); }).observe($("boardwrap"));
+new ResizeObserver(() => { if (state.app && !APPS[state.app].brick) drawPairs(); }).observe($("boardwrap"));
 renderAll();
 }
 </script>
