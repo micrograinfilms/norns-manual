@@ -124,6 +124,12 @@ h1{font:400 14px/1.3 "Press Start 2P",var(--fm);color:var(--amber);margin:0;whit
 .knob .t{font:700 max(9.5px,calc(var(--kn)*.2))/1.1 var(--fm)}.knob .s{font-size:max(7px,calc(var(--kn)*.13));line-height:1.1;color:var(--dim)}
 .knob.empty{opacity:.25;cursor:default;border-style:dashed}
 .knob.hl{background:var(--cream);border-color:var(--cream);color:#0A0908;box-shadow:0 0 8px var(--cream)}.knob.hl .s{color:#3A2E1E}
+.nk{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.nk .nl{font-size:9px;letter-spacing:.14em;color:var(--amberd);margin-right:2px}
+.nk button{font:700 10.5px var(--fm);color:var(--cyan);background:var(--card2);border:1px solid color-mix(in srgb,var(--cyan) 55%,var(--line));min-width:34px;height:28px;padding:0 6px;cursor:pointer}
+.nk button.enc{border-radius:50%;width:30px;min-width:30px;height:30px;padding:0}
+.nk button.hl{background:var(--cream);border-color:var(--cream);color:#0A0908;box-shadow:0 0 8px var(--cream)}
+.nk button.picked{outline:2px solid var(--acc);outline-offset:1px}
 .knob.picked{outline:2px solid var(--acc);outline-offset:1px}
 .knob .hn{font-size:12px}
 .side{flex:1 1 200px;display:flex;flex-direction:column;gap:8px}
@@ -270,7 +276,7 @@ mark{background:color-mix(in srgb,var(--amber) 28%,transparent);color:inherit;pa
         <p class="note" id="note"></p>
         <div class="board-in">
           <div class="gridwrap" id="gridwrap"><div class="grid" id="grid"></div></div><div class="brickwrap" id="brickwrap" hidden><div class="brick" id="brick"></div></div>
-          <div class="e16col" id="e16col"><div class="layers" id="layers"></div><div class="e16" id="e16"></div><div class="enote" id="enote"></div></div>
+          <div class="e16col" id="e16col"><div class="layers" id="layers"></div><div class="e16" id="e16"></div><div class="nk" id="nkeys"></div><div class="enote" id="enote"></div></div>
           <div class="inspcol" id="inspcol"></div>
         </div>
         <div class="info" id="insp"></div>
@@ -382,7 +388,7 @@ const E16 = {
     ["DIST","distortion","Up to 0.5 it is tape wear (wobble, saturation, hiss); above, overdrive fades in, growing into fuzz."],["TONE","dist tone","Darkens or brightens the distortion."],["SLOT","slot amount","Named for the effect in the slot: FREZ, STUT, SHIM or RSNR."],["SLOT","slot character","Named for the effect: HOLD (freezer hold time, a third of a second to twenty seconds), LEN (stutter fragment, 30 ms to half a second), SIZE (shimmer), RING (resonator ring time)." + TAPE16]
   ]},
   fractured: { "E16": [
-    ["LVL","level","The selected loop's level."],["BLND","blend","Blend from tape player to grain player. Same as norns E1."],["STRT","start","The selected loop's start point. The tape player loops from there to the end; grains read only from that part."],["GPOS","grain pos","Moves the grains around within the loop. Selected loop."],
+    ["LVL","level","The selected loop's level."],["BLND","blend","Blend from tape player to grain player. Also on the rec page (page 2). E1 was the blend before the SENDS and LFOS pages."],["STRT","start","The selected loop's start point. The tape player loops from there to the end; grains read only from that part."],["GPOS","grain pos","Moves the grains around within the loop. Selected loop."],
     ["FILT","filter","The selected loop's filter: low pass to the left, high pass to the right."],["RES","resonance","The selected loop's filter resonance."],["ATK","attack","The selected loop's attack."],["REL","release","The selected loop's release."],
     ["STCH","stretch","How slowly the grains crawl through the loop, so a short loop can bloom over many seconds."],["GSIZ","grain size","Grain size."],["JITR","jitter","Grain position jitter."],["DENS","density","Grain density."],
     ["TAPE","tape","Tape character on everything: wow and flutter, saturation, softened highs, hiss, and dropouts near the top. 0 is clean. Was named RIPL before Nov 24, 2026."],["SUBV","subvert","Selected loop. 0 changes nothing, 0.5 flattens loudness so tails hold up, 1 inverts it so quiet moments swell."],["REFL","reflect","Crossfades in a third player that loops a short region from the start point, each repeat the same length whatever note you play."],["KEEP","keep per pass","How much of the listening loop survives each pass (0.75 by default)." + TAPE16]
@@ -420,7 +426,7 @@ const UP = [[8,12],[8,13]];
 const DATA = {
 mutated: [
  ["Playing","Start or stop playback","Press norns K3.","There is no play key on the grid.",{norns:"K3",tags:"play start stop transport"}],
- ["Playing","Change the tempo","Turn norns E1.","",{norns:"E1",tags:"bpm speed clock"}],
+ ["Playing","Change the tempo","Hold norns K2, turn E1.","On any page. Turning E1 while K2 is held means the sample browser does not open when K2 is let go. E1 alone steps through the pages PLAY, SENDS and LFOS. Without the SENDS library installed, E1 alone is the tempo.",{norns:"hold K2 + E1",tags:"tempo bpm speed clock"}],
  ["Kits and sounds","Load a whole drum kit","With a clean track selected, press and let go of norns K2, then choose a kit file.","Pads 1 to 6 go onto T1 to T6, pad 1 on T1, with the kit's tuning. Tracks without a pad keep their sound. A folder of MPC kits lists just the kit names. The browser opens when you let go of K2.",{badge:"clean track selected",norns:"K2, let go",tags:"mpc xpm kit load browser drum"}],
  ["Kits and sounds","Load one sound onto a track","Press and let go of K2, choose a single sound.","It goes onto the selected track only. Go up with ../ for the rest of the audio folder. On a textured track, K2 opens the audio folder.",{norns:"K2, let go",tags:"sample file load browser wav"}],
  ["Kits and sounds","Hear a kit before loading it","In the browser, highlight the kit and turn norns E3 right.","Pads 1 to 6 play one after another, a quarter second apart. Turn E3 left to stop. The preview level is in PARAMETERS, under mutated sample browser.",{badge:"in the browser",norns:"E3 right",tags:"audition preview listen"}],
@@ -519,7 +525,7 @@ cb: [
  ["Feedback","Too quiet","Raise the norns LEVELS output, or PARAMETERS output level.","Output level runs 12 dB down to 6 dB up. The output is turned down 8 dB after the limiter to leave room.",{tags:"volume quiet loud output level"}],
  ["Reverb","Send a strip to the reverb","Turn RVRB (knob 4).","Each strip sends its own amount, taken from what reaches its Out. The reverb never feeds back into the network.",{knob:[4,"turn"],tags:"reverb send"}],
  ["Reverb","Shape the reverb","PARAMETERS, reverb.","Decay 0.3 to 20 s (3.5 default), tone dark, warm or bright, and size.",{tags:"reverb decay tone size"}],
- ["Screen","Change screen pages","Press PG1 to PG4, or turn norns E1.","Network, loop, envelope, files.",{press:[[8,11]],norns:"E1",tags:"page screen"}],
+ ["Screen","Change screen pages","Press PG1 to PG4, or turn norns E1.","Network, loop, envelope and files are pages 1 to 4. E1 goes on past files to SENDS (page 5) and LFOS (page 6); the grid's page keys choose pages 1 to 4 only.",{press:[[8,11]],norns:"E1",tags:"page pages screen sends lfos"}],
  ["Saving","Save a sound (PSET)","norns PARAMETERS, then PSET, then SAVE.","Keeps every setting of all four strips, the reverb, the cables and all sixteen patterns.",{tags:"pset save load"}],
  ["Saving","Save a new numbered PSET","PARAMETERS, then save new PSET (the first item).","Saves into the slot after the highest in use, named CIRCUIT BREAK plus the slot number (CIRCUIT BREAK 002 in slot 2). No typing; the name always matches the slot. Slot 1 is kept for INT.",{cheat:true,menu:"PARAMETERS › save new PSET",tags:"pset save new number name slot quick"}],
  ["Saving","Autosave","Automatically.","Saves when the script closes and every three minutes while you play.",{tags:"autosave"}],
@@ -530,7 +536,7 @@ fractured: [
  ["Playing","Play a note","Press a keyboard key (columns 2 to 8).","Each key to the right is the next scale note; each row up is three scale notes higher. Root notes are lit.",{press:[[4,5]],tags:"note keyboard play"}],
  ["Playing","Set how loud notes play","Press a key in the velocity column.","Top is full level, bottom 24 dB quieter. Each note keeps its velocity, in patterns too.",{press:[[2,1]],tags:"velocity volume loud quiet"}],
  ["Playing","Choose a loop","Press LOOP 1 to 4 (column 16).","The keyboard plays that loop. It blinks while something plays on it.",{press:[[2,16]],tags:"loop select sample"}],
- ["Playing","Blend tape and grains","Turn norns E1 or BLND (knob 2).","Tape is pitch and speed together; grains keep pitch while crawling through the loop.",{norns:"E1",knob:[2,"turn"],tags:"blend tape grain"}],
+ ["Playing","Blend tape and grains","Turn BLND (E16 knob 2), or blend on the rec page (page 2).","Tape is pitch and speed together; grains keep pitch while crawling through the loop. E1 is no longer the blend: it steps to the SENDS and LFOS pages. Without the SENDS library installed, E1 is the blend as before.",{knob:[2,"turn"],tags:"blend tape grain"}],
  ["Playing","Change the key","Page 1: turn norns E3.","Patterns transpose within the scale.",{press:[[8,11]],norns:"E3",tags:"key root note transpose"}],
  ["Playing","Change scale or octave","Page 3: norns E2 chooses the row, E3 changes it.","",{press:[[8,13]],norns:"E2 / E3",tags:"scale octave mode"}],
  ["Playing","Low notes get buried","Page 3, tilt.","Notes below the original pitch get louder and above quieter, 3 dB per octave by default, up to 6.",{press:[[8,13]],tags:"tilt balance low"}],
@@ -552,7 +558,7 @@ fractured: [
  ["Sound","Load a different loop file","Page 3: the folder row, then the sample row.","Loops live in dust/audio/material, shared by all four apps, in folders if you like. The folder row also has the tape recordings and the captures. With audition on, each file plays for two seconds.",{press:[[8,13]],norns:"E2 / E3",tags:"load sample file browser folder"}],
  ["Sound","Tape, subvert and reflect","Page 4, or knobs 13 to 15.","TAPE adds tape wear, SUBV reshapes loudness, REFL adds a short repeating player.",{press:[[8,14]],knob:[13,"turn"],tags:"tape subvert reflect fx"}],
  ["Sound","Mutator settings","norns PARAMS.","Mutator level, pitch (same, octaves or scale notes), shortest fragment, take away amount, and mutators into buffer.",{tags:"mutators settings"}],
- ["Screen","Change screen pages","Press PG1 to PG4.","Play, rec, setup, fx.",{press:[[8,11]],tags:"page screen"}],
+ ["Screen","Change screen pages","Press PG1 to PG4.","Play, rec, setup, fx. Turning norns E1 steps from the page the grid chose to SENDS, then LFOS, and back; a page key also leaves SENDS and LFOS for its page.",{press:[[8,11]],norns:"E1",tags:"page pages screen sends lfos"}],
  ["Saving","Save everything (PSET)","norns PARAMS, then PSET.","Every setting, all sixteen patterns and the listening loop. Patterns come back stopped.",{tags:"pset save load"}],
  ["Saving","Save a new numbered PSET","PARAMETERS, then save new PSET (the first item).","Saves into the slot after the highest in use, named FRAC plus the slot number (FRAC 002 in slot 2). No typing; the name always matches the slot. Slot 1 is kept for INT.",{cheat:true,menu:"PARAMETERS › save new PSET",tags:"pset save new number name slot quick"}],
  ["Saving","Start from blank","Load PSET 1, INT.","INT has all four loops empty, starting settings, no patterns and a silent listening loop. Made the first time Fractured opens with slot 1 empty. An empty loop's key stays dim and plays nothing until you load a sample on page 3.",{tags:"new blank empty init int"}],
@@ -598,14 +604,6 @@ still: [
  ["Patterns and TEMP","Change a pattern's speed","Hold SPD, press the pattern.","Normal, half, quarter and double.",{hold:[[8,10]],press:[[7,12]],tags:"speed half double"}],
  ["Patterns and TEMP","Clear a pattern","Hold DUB and SPD, press the pattern.","",{hold:[[8,9],[8,10]],press:[[7,12]],tags:"clear delete erase pattern"}],
  ["Patterns and TEMP","Try changes, then snap back","Hold TEMP while changing knobs, freezes or sounds.","They snap back when you let go. Double tap to keep it on; tap again to snap back. The E16 rests pink.",{hold:[[8,14]],knob:[9,"turn"],tags:"temp temporary"}],
- ["Sends","Open the SENDS page","Turn norns E1 right. Left goes back to PLAY.","Links Still's sources to the controls of the TouchDesigner visual that is running, so the visual moves with the sound. The grid and the E16 keep playing on both pages. SENDS steps aside while the selected voice is in LOOM. Needs the norns-sends library in dust/code/sends; without it Still plays as before, with no SENDS page.",{norns:"E1 right",tags:"sends send link route touchdesigner visual osc page play"}],
- ["Sends","Pick a source","Turn norns E2.","The left list. OUTPUT: LEVEL and HIGH END, how loud and how bright the whole output is, measured after the limiter. Then V1 to V6, each with SOUNDING (1 while the voice plays, 0 when it stops), POSITION and its sixteen settings. Every source is 0 to 1. Group titles are lit bars, and a small mark sits beside any source that feeds something. The top line names the picked source and how many controls it drives, such as 2 LINKS.",{norns:"E2",tags:"sends source output level high end sounding position"}],
- ["Sends","Pick a control of the visual","Turn norns E3.","The right list: the visual's controls by their full labels, in its groups. A filled square marks a control the picked source drives, with a thin bar of the value sent under it; a dim dot marks one another source feeds. The bottom line says what feeds the control under the cursor, such as FED BY SOUNDING V1, or FREE, with the activity square blinking at the right.",{norns:"E3",tags:"sends control visual checklist fed free"}],
- ["Sends","Link","Press norns K3 on a control.","Links it to the picked source at +100, replacing whatever fed it. A source can feed any number of controls. On a control the picked source already drives, K3 only shows HOLD K3 TO UNLINK.",{badge:"SENDS page",norns:"K3",tags:"sends link route connect"}],
- ["Sends","Take a link away","Hold norns K3 for half a second on a control the picked source drives.","TouchDesigner drops it at once.",{badge:"SENDS page",norns:"hold K3",tags:"sends unlink remove delete link hold"}],
- ["Sends","Set a link's amount","Hold norns K2, turn E3.","From -100 to +100, in steps of 5. At a negative amount the control moves the opposite way: it gets 1 minus the value, scaled by the amount. The amount shows on the top line while it changes, and after FED BY whenever it isn't 100. On a control the picked source doesn't drive, it says K3 LINKS FIRST.",{badge:"SENDS page",norns:"hold K2 + E3",tags:"sends amount negative invert reverse scale depth"}],
- ["Sends","Links are kept per visual","Nothing to press.","In dust/data/still/sends_<visual>.txt, not in PSETs, saved two seconds after a change and loaded when that visual answers. A new visual starts empty. Every link change is written to lua_log.txt. OUTPUT moves only once the norns has been restarted after Still's engine was updated (SYSTEM, RESTART).",{tags:"sends save saved file per visual log pset restart output"}],
- ["Sends","Where Still sends (VISUALS)","PARAMETERS, then VISUALS.","SEND TO: BROADCAST (the default, nothing to type), ADDRESS (the Mac's address in four numbers) or OFF. Shared by every norns program in dust/data/sends/network.txt, and not in PSETs. In BROADCAST, once TouchDesigner answers, Still sends straight to the Mac, and broadcasts again after 15 seconds without an answer. When the answer arrives, VISUAL TERRAIN 44 CONTROLS flashes under the header.",{cheat:true,menu:"PARAMETERS › VISUALS",tags:"visuals osc network broadcast address mac send to"}],
  ["Saving","Save everything (PSET)","norns PARAMETERS, then PSET, then SAVE.","Keeps every voice's sound and settings and all sixteen patterns. Loading one puts it in place right away.",{tags:"pset save load"}],
  ["Saving","Save a new numbered PSET","PARAMETERS, then save new PSET (the first item).","Saves into the slot after the highest in use, named STILL plus the slot number (STILL 002 in slot 2). No typing; the name always matches the slot. Slot 1 is kept for INT.",{cheat:true,menu:"PARAMETERS › save new PSET",tags:"pset save new number name slot quick"}],
  ["Saving","Start from blank","Load PSET 1, INT.","INT has no sounds, every voice at its starting settings and no patterns. Made the first time Still opens with slot 1 empty.",{tags:"new blank empty init int"}],
@@ -803,6 +801,44 @@ DATA.bstill = [
  ["Setup","Quit","Press SELECT and START together.","",{press:["SELECT","START"],same:true,cheat:true,tags:"quit exit close"}]
 ];
 
+/* the SENDS and LFOS pages (norns-sends library, 2026-12-10): the same in all four norns apps, with each app's way in and its own sources */
+const VISAPP = {
+  still: {name:"Still", prog:"still", page:"Turn norns E1. It steps through three pages, PLAY, SENDS and LFOS.",
+    pageD:"SENDS and LFOS step aside while the selected voice is in LOOM. On SENDS and LFOS, K2 and K3 belong to the page, so the file browser and latching work only on PLAY.",
+    sources:"OUTPUT: LEVEL and HIGH END, how loud and how bright the whole output is, measured after the limiter. V1 to V6: each voice's SOUNDING (1 while it plays), POSITION and its sixteen settings. Then LFOS: LFO 1 to LFO 8.",
+    groups:"OUTPUT, V1 to V6, LFOS", extra:"", keep:"PSETs keep them, and Still opens with them as you left them."},
+  mutated: {name:"Mutated", prog:"mutated", page:"Turn norns E1. It steps through three pages, PLAY, SENDS and LFOS.",
+    pageD:"E1 is no longer the tempo: hold K2 and turn E1 for that, on any page. On SENDS and LFOS, K2 and K3 belong to the page, so the browser, random sounds and start and stop work only on PLAY.",
+    sources:"OUTPUT: LEVEL and HIGH END, measured after the master. CLOCK: PLAYING, BEAT, BAR and TEMPO. T1 to T12, each headed with the track's sound (T1 KICK): TRIGGER, PLAYHEAD, VELOCITY, START, END, SLICE, PITCH, ATTACK, RELEASE, FILTER, RES, DIST, TONE, DELAY and REVERB, plus GRAIN, SIZE, SMEAR, DRIFT, SLOT AMT and CHAR on the textured tracks T7 to T12. Then LFOS: LFO 1 to LFO 8.",
+    groups:"OUTPUT, CLOCK, T1 to T12, LFOS", extra:" In Mutated, K2 let go steps back a setting only if E1 was not turned while K2 was held.", keep:"PSETs keep them, and Mutated opens with them as you left them."},
+  fractured: {name:"Fractured", prog:"fractured", page:"Turn norns E1. It steps from whichever page the grid chose (play, rec, setup or fx) to SENDS, then LFOS, and back.",
+    pageD:"A page key on the grid also leaves SENDS and LFOS for its page. E1 is no longer the blend: that is BLND on E16 knob 2 and the rec page. On SENDS and LFOS, K2 and K3 belong to the page, so listening on and off and clearing or saving the listening loop work only on the other pages.",
+    sources:"OUTPUT: LEVEL. PLAYING: TRIGGER, NOTE, HELD and PATTERNS. L1 to L4: TRIGGER, HELD, LEVEL, FILTER, RES, START, GRAIN POS, ATTACK, RELEASE and SUBVERT. SHARED: BLEND, STRETCH, GRAIN SIZE, JITTER, DENSITY, TAPE, REFLECT, KEEP, REVERB, MUTATE, DELAY and VELOCITY. LISTENING: LOOP POS, LISTENING and MUTATORS. Then LFOS: LFO 1 to LFO 8.",
+    groups:"OUTPUT, PLAYING, L1 to L4, SHARED, LISTENING, LFOS", extra:"", speedup:true, keep:"PSETs and the last session keep them."},
+  cb: {name:"Circuit Breaker", prog:"circuitbreaker", page:"Turn norns E1 past files: SENDS is page 5 and LFOS page 6.",
+    pageD:"The grid's page keys still choose pages 1 to 4. On SENDS and LFOS, K2 and K3 belong to the page, so play and panic work only on pages 1 to 4.",
+    sources:"OUTPUT: LEVEL and HIGH END, measured after the master. NETWORK: CABLES, CABLE LEVEL and PLAYING. S1 to S4: PLAYING, TRIGGER, POSITION, CABLES, LEVEL, FEEDBACK, REVERB, FILTER, RES, DELAY, TIME, SMEAR, DRIFT, GRAIN, SIZE, DIST, TONE, SLOT AMT, SLOT CHAR, START and END. Then LFOS: LFO 1 to LFO 8.",
+    groups:"OUTPUT, NETWORK, S1 to S4, LFOS", extra:"", speedup:true, keep:"PSETs and the last session keep them."}
+};
+function visEntries(app){
+  const v = VISAPP[app], S = "SENDS and LFOS", tg = "sends lfos lfo page pages visual visuals touchdesigner ";
+  return [
+    [S,"Go to the SENDS and LFOS pages",v.page,v.pageD + " The grid and the E16 keep playing on every page. Both pages come from the norns-sends library in dust/code/sends; without it " + v.name + " plays as before.",{norns:"E1",cheat:true,tags:tg + "screen e1 open"}],
+    [S,"Pick a source","On SENDS, turn norns E2.","Sources are values in " + v.name + " that move, each 0 to 1. " + v.sources + " The top line shows the picked source's full label and how many controls it drives.",{badge:"SENDS page",norns:"E2",tags:tg + "source output"}],
+    [S,"Jump a whole group of sources","On SENDS, hold norns K2 and turn E2.","Jumps to the first source of the next or previous group: " + v.groups + ".",{badge:"SENDS page",norns:"hold K2 + E2",tags:tg + "group jump track"}],
+    [S,"Pick a control of the visual","On SENDS, turn norns E3.","The right list: the controls of the TouchDesigner visual that is running, in its groups. A filled square marks a control the picked source drives, with a thin bar of the value sent; a dim dot marks one another source feeds. The bottom line says what feeds the control under the cursor, or FREE.",{badge:"SENDS page",norns:"E3",tags:tg + "control fed free"}],
+    [S,"Link a source to a control","On SENDS, press norns K3.","Links the control to the picked source at +100, replacing whatever fed it. A source can feed any number of controls; a control has one source.",{badge:"SENDS page",norns:"K3",tags:tg + "link route connect"}],
+    [S,"Take a link away","On SENDS, hold norns K3 for half a second.","On a control the picked source drives. A short press there only says to hold, so a link can't be lost by accident. TouchDesigner drops it at once.",{badge:"SENDS page",norns:"hold K3",tags:tg + "unlink remove delete"}],
+    [S,"Set a link's amount","On SENDS, hold norns K2 and turn E3.","From -100 to +100 percent in steps of 5. Below zero the control moves the opposite way.",{badge:"SENDS page",norns:"hold K2 + E3",tags:tg + "amount depth invert negative"}],
+    [S,"Pick an LFO","On LFOS, turn norns E2.","Eight LFOs, also sources on SENDS in the LFOS group, LFO 1 to LFO 8. The page shows the picked LFO's last and coming cycles with a line at now, its value, how many links it feeds, and all eight as small bars at the top right.",{badge:"LFOS page",norns:"E2",tags:tg + "lfo pick"}],
+    [S,"Change an LFO setting","On LFOS, turn norns E3.","Changes the setting under the cursor: SHAPE, SPEED, AMT or SMTH." + (v.speedup ? " " + v.name + " turns the norns's encoder speedup off, so SPEED moves one step, about 3.5 percent, a click." : ""),{badge:"LFOS page",norns:"E3",tags:tg + "lfo shape speed amount smooth"}],
+    [S,"Step to the next or previous LFO setting","On LFOS, press norns K3 for the next setting, K2 for the one before.","Round and round through SHAPE, SPEED, AMT and SMTH." + v.extra,{badge:"LFOS page",norns:"K2 / K3",tags:tg + "lfo setting cursor"}],
+    [S,"What the LFO settings do","Nothing to press.","SHAPE is one of twelve: sine, triangle, ramp up, ramp down, square, random, Perlin, drunk, sparse, chaos, fractal and Markov. SPEED is one cycle in 0.1 seconds to 2 minutes, about 3.5 percent a step. AMT is how widely the LFO swings around the middle: 100 percent covers the full range and 0 sits still. SMTH rounds the corners. The LFOs only feed links to the visuals; they don't move the sound.",{tags:tg + "lfo shape speed amount smooth sine random perlin drunk markov chaos fractal"}],
+    [S,"Where " + v.name + " sends, and the LFOs in PARAMETERS","PARAMETERS, then VISUALS, or LFOS.","VISUALS: SEND TO is BROADCAST, ADDRESS (the Mac's address) or OFF, shared by every norns app and not in PSETs. LFOS holds all eight LFOs' settings; " + v.keep + " Links are kept per visual in dust/data/" + v.prog + "/sends_<visual>.txt.",{cheat:true,menu:"PARAMETERS › VISUALS, LFOS",tags:tg + "parameters network broadcast address mac pset saved links"}]
+  ];
+}
+["mutated","cb","fractured","still"].forEach(a => DATA[a].push(...visEntries(a)));
+
 /* sending to the TouchDesigner visuals: one section shared by Still on the norns and on the Brick, in the cheat sheet and the full manual */
 const TDVIS = [
  ["TouchDesigner visuals","A visual only does what you send it","Link it on the SENDS page.","Every visual reacts only to what is routed to it, and with nothing linked it sits still. Routing is done on the device in your hands, never in TouchDesigner, so it stays part of the instrument. A linked control is set across its whole range by a source from 0 to 1.",{cheat:true,td:"SENDS",tags:"touchdesigner visual terrain route still nothing linked"}],
@@ -814,10 +850,10 @@ DATA.still.push(...TDVIS);
 DATA.bstill.push(...TDVIS);
 
 const APPS = {
-  mutated:{name:"Mutated",grid:mutatedGrid,note:"Rows 1 to 6 are the tracks on the current page: T1 to T6 on page C, T7 to T12 on page T. Row 7 is the cycle row. Keys 4 to 7 on the bottom row are step pages.",src:"From the Mutated README and code, Nov 25, 2026 (includes mutes and whole page changes)."},
-  cb:{name:"Circuit Breaker",grid:cbGrid,note:"Rows 1 to 4 are the strips of loops 1 to 4, each laid out the same way and ending at OUT, as on the screen. Rows 5 to 8 transpose loops 1 to 4. Columns 9, 10 and 15 stay dark.",src:"From the Circuit Breaker README, Nov 25, 2026."},
-  fractured:{name:"Fractured",grid:frGrid,note:"Column 1 is velocity, columns 2 to 8 the in key keyboard. Patterns and pages sit where they do in Circuit Breaker.",src:"From the Fractured README, Nov 24, 2026 (RIPL renamed TAPE)."},
-  still:{name:"Still",grid:stillGrid,note:"Rows 1 to 6 are voices 1 to 6, each key a position in that voice's sound. Row 7 is patterns 1 to 16. On the real grid only each voice's position lights.",src:"From Still's code as of Nov 26, 2026 (spray, LIFT, LOOM and PSETs included), with SENDS from its README, the norns-sends README and docs/Sends.md in trimui-apps, Dec 8, 2026."},
+  mutated:{name:"Mutated",grid:mutatedGrid,note:"Rows 1 to 6 are the tracks on the current page: T1 to T6 on page C, T7 to T12 on page T. Row 7 is the cycle row. Keys 4 to 7 on the bottom row are step pages.",src:"From the Mutated README and code, Nov 25, 2026 (includes mutes and whole page changes), with SENDS, LFOS and the tempo on K2 held with E1 from its README, the norns-sends README and docs/Sends.md in trimui-apps, Dec 10, 2026."},
+  cb:{name:"Circuit Breaker",grid:cbGrid,note:"Rows 1 to 4 are the strips of loops 1 to 4, each laid out the same way and ending at OUT, as on the screen. Rows 5 to 8 transpose loops 1 to 4. Columns 9, 10 and 15 stay dark.",src:"From the Circuit Breaker README, with SENDS and LFOS as screen pages 5 and 6, Dec 10, 2026."},
+  fractured:{name:"Fractured",grid:frGrid,note:"Column 1 is velocity, columns 2 to 8 the in key keyboard. Patterns and pages sit where they do in Circuit Breaker.",src:"From the Fractured README, with SENDS and LFOS on E1 and the blend on E16 knob 2, Dec 10, 2026."},
+  still:{name:"Still",grid:stillGrid,note:"Rows 1 to 6 are voices 1 to 6, each key a position in that voice's sound. Row 7 is patterns 1 to 16. On the real grid only each voice's position lights.",src:"From Still's code as of Nov 26, 2026 (spray, LIFT, LOOM and PSETs included), with SENDS from its README, the norns-sends README and docs/Sends.md in trimui-apps, with LFOS and E1 stepping PLAY, SENDS and LFOS, Dec 10, 2026."},
   bmutated:{name:"Mutated",brick:true,note:"The TrimUI Brick Pro, drawn as a map rather than to scale. Holds live on the shoulders so both thumbs stay on the sticks. Eight tracks of sixteen steps on screen, the 4 by 4 pad below them.",src:"From Mutated for the Brick's code and design notes (trimui-apps), Dec 7, 2026."},
   bstill:{name:"Still",brick:true,note:"The TrimUI Brick Pro, drawn as a map rather than to scale. Each stick moves a window over the sound; the shoulders play the windows. Three voices, two windows each, the sixteen settings on screen.",src:"From Still for the Brick's code and design notes (trimui-apps), with SENDS, hold to unlink and the Visual OSC Map 0.20, Dec 8, 2026."}
 };
@@ -842,6 +878,7 @@ ENTRIES.forEach((e,i) => { e.id = i; e.hay = {t:(e.t).toLowerCase(), tags:(e.tag
 const STOP = new Set("how do i a an the to my me what does is in on of with can you it and or for get make way there this that use using want show where which when are be does".split(" "));
 const APPWORD = {mutated:"mutated",circuit:"cb",breaker:"cb",cb:"cb",fractured:"fractured",still:"still"};
 const SYN = {
+  lfo:["lfo","lfos"],lfos:["lfo","lfos"],sends:["sends","send","link"],page:["page","pages","screen"],pages:["page","pages","screen"],
   mute:["mute","unmute","silence"],save:["save","slot","pset","keep","capture"],load:["load","browser","choose","file"],
   delete:["delete","clear","erase","remove","discard"],clear:["clear","erase","delete","empty"],erase:["erase","clear","delete"],remove:["remove","clear","delete","erase"],
   copy:["copy","paste","duplicate"],paste:["paste","copy"],record:["record","rec","tape"],automation:["automation","record knob","movement"],
@@ -941,7 +978,38 @@ ORDER.forEach(app => {
 function glyphsB(app, id){ const s = GLYPH[app][id]; return s ? ["2×","H","+","&"].filter(g => s.has(g)).join(" ") : ""; }
 function glyphs(app, r, c){ const s = GLYPH[app][zone(app, r, c)]; return s ? ["2×","H","+","&"].filter(g => s.has(g)).join(" ") : ""; }
 
+/* the norns's own keys and encoders, tappable under the E16 */
+const NK = {
+  mutated:{K2:"Let go: the sample browser for the selected track, or a whole kit. Held with K3: random sounds on T1 to T6. Held with E1: the tempo, on any page. On SENDS and LFOS, K2 belongs to the page.",
+    K3:"Start and stop. On SENDS and LFOS, K3 belongs to the page.",
+    E1:"Steps through three pages: PLAY, SENDS and LFOS. Held K2 with E1 is the tempo, on any page. E1 is no longer the tempo on its own.",
+    E2:"PLAY: steps the selected track through other sounds of its kind. SENDS: picks a source (with K2 held, a whole group). LFOS: picks the LFO.",
+    E3:"With REC held or on: STEP, EXACT or SOFT playback. In the browser: hear a kit. SENDS: picks a control of the visual (with K2 held, a link's amount). LFOS: changes the setting under the cursor."},
+  cb:{K2:"Play or stop the loop on screen. On SENDS and LFOS (pages 5 and 6), K2 belongs to the page.",
+    K3:"Panic. On SENDS and LFOS (pages 5 and 6), K3 belongs to the page.",
+    E1:"Turns the screen pages: network, loop, envelope, files, then SENDS (page 5) and LFOS (page 6). The grid's page keys choose pages 1 to 4.",
+    E2:"Network: what the slot holds. Loop: start point. Envelope: picks attack, decay, sustain or release. Files: the folder. SENDS: picks a source (with K2 held, a whole group). LFOS: picks the LFO.",
+    E3:"Network: the resonator's key. Loop: end point. Envelope: sets it. Files: the loop file. SENDS: picks a control of the visual (with K2 held, a link's amount). LFOS: changes the setting under the cursor."},
+  fractured:{K2:"Listening on or off. On SENDS and LFOS, K2 belongs to the page.",
+    K3:"Tap: clears the listening loop. Hold a second: saves it as a WAV. On SENDS and LFOS, K3 belongs to the page.",
+    E1:"Steps from whichever page the grid chose (play, rec, setup or fx) to SENDS, then LFOS, and back. E1 is no longer the blend: that is BLND on E16 knob 2 and the rec page.",
+    E2:"Page 1: the selected loop's filter. Pages 2 and 3: picks a row. SENDS: picks a source (with K2 held, a whole group). LFOS: picks the LFO.",
+    E3:"Page 1: the key. Pages 2 and 3: changes the row. SENDS: picks a control of the visual (with K2 held, a link's amount). LFOS: changes the setting under the cursor."},
+  still:{K2:"Let go: the file browser for the selected voice. In LOOM: keeps the render. On SENDS and LFOS, K2 belongs to the page.",
+    K3:"Latches or releases the selected voice. In LOOM: renders. On SENDS and LFOS, K3 belongs to the page.",
+    E1:"Steps through three pages: PLAY, SENDS and LFOS. SENDS and LFOS step aside while the selected voice is in LOOM.",
+    E2:"PLAY: steps the selected voice through the sounds in its folder. SENDS: picks a source (with K2 held, a whole group). LFOS: picks the LFO.",
+    E3:"In the browser: previews. SENDS: picks a control of the visual (with K2 held, a link's amount). LFOS: changes the setting under the cursor."}
+};
+const nkUses = (e, id) => !!e.norns && new RegExp("\\b" + id + "\\b").test(e.norns);
+function drawNK(){
+  const a = state.app, box = $("nkeys");
+  if (!NK[a]){ box.innerHTML = ""; return; }
+  const e = state.active != null ? ENTRIES[state.active] : null;
+  box.innerHTML = '<span class="nl">NORNS</span>' + ["K2","K3","E1","E2","E3"].map(id => '<button type="button" class="' + (id[0] === "E" ? "enc" : "") + (e && nkUses(e, id) ? " hl" : "") + (state.pick && state.pick.type === "norns" && state.pick.id === id ? " picked" : "") + '" data-nk="' + id + '" aria-label="norns ' + id + '">' + id + "</button>").join("");
+}
 function usesPick(e, p){
+  if (p.type === "norns") return e.app === state.app && nkUses(e, p.id);
   if (e.app !== state.app) return false;
   if (p.type === "key" && APPS[e.app].brick) return [...(e.hold||[]), ...(e.press||[]), ...(e.move||[])].includes(p.id) || (p.id === "RS" && e.knob && !e.kref && !(e.move||[]).length);
   if (p.type === "key"){ const z = zone(e.app, p.r, p.c); return (e.anyZone || []).includes(z) || [...(e.hold||[]), ...(e.press||[])].some(k => zone(e.app, k[0], k[1]) === z); }
@@ -1135,7 +1203,7 @@ function render(){
   $("results").innerHTML = h;
   const rs = $("reset"); if (rs) rs.onclick = () => { state.q = ""; $("q").value = ""; state.active = null; renderAll(); };
 }
-function drawBoard(){ if (APPS[state.app].brick) drawBrick(); else drawGrid(); drawE16(); drawInsp(); }
+function drawBoard(){ if (APPS[state.app].brick) drawBrick(); else drawGrid(); drawE16(); drawNK(); drawInsp(); }
 
 /* ---------- cheat sheet: only the combinations and hidden moves ---------- */
 const ZNAME = {track:"step", cycle:"cycle", steppage:"step page", loop:"loop key", box:"box", out:"OUT", clr:"CLR", pat:"pattern", play:"PLAY", pitch:"pitch key", page:"PG",
@@ -1313,6 +1381,13 @@ $("grid").addEventListener("click", ev => {
   if (state.app === "mutated" && r === 8 && c === 16) state.layer = state.layer === "ALT layer" ? base : "ALT layer";
   else if (state.app === "still" && r === 8 && c <= 6) state.layer = same ? base : "Select held";
   else if (state.app === "still" && r === 8 && c === 12) state.layer = state.layer === "LOOM mode" ? base : "LOOM mode";
+  drawBoard();
+});
+$("nkeys").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-nk]"); if (!b) return;
+  const id = b.dataset.nk, same = state.pick && state.pick.type === "norns" && state.pick.id === id && state.active == null;
+  state.active = null;
+  state.pick = same ? null : {type:"norns", id, title:"norns " + id, info:NK[state.app][id]};
   drawBoard();
 });
 $("e16").addEventListener("click", ev => {
