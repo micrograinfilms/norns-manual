@@ -146,9 +146,12 @@ h1{font:400 14px/1.3 "Press Start 2P",var(--fm);color:var(--amber);margin:0;whit
 .views button+button{border-left:1px solid var(--amberd)}
 .views button[aria-pressed=true]{background:var(--amber);color:#0A0908;font-weight:700}
 .sheet{columns:3 400px;column-gap:16px}
-.sheet:has(.about){columns:auto}.about{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px;align-items:start}
-.abox .pitch{margin:12px 16px 4px;font-size:11.5px;line-height:1.45;color:var(--dim)}.abox .dlbl{margin:12px 16px 2px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sc)}
-.abox .feats{margin:6px 16px 16px;padding:0;list-style:none;line-height:1.45;font-size:11.5px;color:var(--dim)}.abox .feats li{margin:7px 0}.abox .feats b{display:inline-block;background:color-mix(in srgb,var(--sc) 7%,transparent);border:1px solid color-mix(in srgb,var(--sc) 35%,transparent);color:var(--sc);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:10.5px;padding:0 5px;margin-right:6px}.abox .astat{margin:10px 16px 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sc)}
+.sheet:has(.about){columns:auto}.about{display:flex;flex-direction:column;gap:16px}
+.abox .pitch{margin:12px 16px 2px;max-width:880px;font-size:11.5px;line-height:1.45;color:var(--dim)}.abox .dlbl{margin:14px 16px 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sc)}
+.abox .feats{margin:0 16px 16px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;line-height:1.45;font-size:11.5px;color:var(--dim)}
+.abox .feats li{margin:0;padding:9px 11px 10px;border:1px solid var(--line);background:color-mix(in srgb,var(--sc) 3%,transparent)}
+.abox .feats b{display:inline-block;margin-bottom:6px;background:color-mix(in srgb,var(--sc) 7%,transparent);border:1px solid color-mix(in srgb,var(--sc) 35%,transparent);color:var(--sc);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:10.5px;padding:0 5px}
+.abox .feats b+br{display:none}.abox .astat{margin:10px 16px 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sc)}
 .sheet>.frame{break-inside:avoid;margin-bottom:14px}
 .sheet-app{grid-column:1/-1;margin:6px 0 10px;font:400 12px/1.3 "Press Start 2P",var(--fm);color:var(--sc)}
 .cs{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4px 12px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed var(--line);padding:6px 8px;cursor:pointer;color:inherit}
@@ -1646,7 +1649,7 @@ const ABOUT_MORE = {norns:[{name:"Spell", code:"SPELL / IN PROGRESS", acc:"var(-
    ["Stems","Up to four files play together in step. Row 8 keys 1 to 4 mute them."],
    ["The palette","Around 25 effects in five groups: color, space, grain, time and motion."]]}]};
 function drawAbout(){
-  const fl = list => '<p class="dlbl">Features</p><ul class="feats">' + list.map(([h, d]) => '<li><b>' + esc(h) + "</b> " + esc(d) + "</li>").join("") + "</ul>";
+  const fl = list => '<p class="dlbl">Features</p><ul class="feats">' + list.map(([h, d]) => '<li><b>' + esc(h) + '</b><div>' + esc(d) + '</div></li>').join("") + "</ul>";
   const card = (name, code, acc, pitch, f, status) => '<section class="frame sec abox" style="--sc:' + acc + '"><i class="c1"></i><i class="c2"></i><div class="sec-h"><h3>' + esc(name) + "</h3><span>" + esc(code) + "</span></div>" + (status ? '<p class="astat">' + esc(status) + "</p>" : "") + '<p class="pitch">' + esc(pitch) + "</p>" + fl(f) + "</section>";
   const apps = (state.app ? [state.app] : dorder()).filter(a => ABOUT[a]);
   let h = apps.map(a => card(APPS[a].name, CODE[a] || "", ACC[a], ABOUT[a].pitch, ABOUT[a].f)).join("");
