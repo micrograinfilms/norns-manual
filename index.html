@@ -146,6 +146,9 @@ h1{font:400 14px/1.3 "Press Start 2P",var(--fm);color:var(--amber);margin:0;whit
 .views button+button{border-left:1px solid var(--amberd)}
 .views button[aria-pressed=true]{background:var(--amber);color:#0A0908;font-weight:700}
 .sheet{columns:3 400px;column-gap:16px}
+.sheet:has(.about){columns:auto}.about{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px;align-items:start}
+.abox .pitch{margin:12px 16px 4px;font-size:15px;line-height:1.55;color:var(--cream)}.abox .dlbl{margin:12px 16px 2px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sc)}
+.abox .dont{margin:4px 16px 16px;padding-left:18px;line-height:1.5;font-size:13.5px}.abox .dont li{margin:5px 0}.abox .dont li::marker{color:var(--sc)}
 .sheet>.frame{break-inside:avoid;margin-bottom:14px}
 .sheet-app{grid-column:1/-1;margin:6px 0 10px;font:400 12px/1.3 "Press Start 2P",var(--fm);color:var(--sc)}
 .cs{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4px 12px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed var(--line);padding:6px 8px;cursor:pointer;color:inherit}
@@ -260,7 +263,7 @@ mark{background:color-mix(in srgb,var(--amber) 28%,transparent);color:inherit;pa
     <button id="qx" type="button" aria-label="Clear search">×</button>
   </div>
   <div class="trywrap"><button type="button" id="trybtn" aria-expanded="false" aria-controls="tries">Try ▾</button><div class="trymenu" id="tries" hidden></div></div>
-  <div class="views" id="views" role="group" aria-label="View" style="margin-left:auto"><button type="button" data-v="sheet">Cheat sheet</button><button type="button" data-v="board">Full manual</button></div>
+  <div class="views" id="views" role="group" aria-label="View" style="margin-left:auto"><button type="button" data-v="about">Overview</button><button type="button" data-v="sheet">Cheat sheet</button><button type="button" data-v="board">Full manual</button></div>
   <div class="chips" id="chips" role="group" aria-label="App"></div>
 
 </div></div>
@@ -1525,9 +1528,96 @@ function drawSheet(){
   $("stitle").textContent = (state.app ? APPS[state.app].name + ": cheat sheet" : "Cheat sheets: all apps") + " · " + DEVICES[state.device].name;
   $("scount").textContent = count + " COMBOS";
 }
+
+/* ---------- OVERVIEW: a short pitch for each app, and the things worth not forgetting (drafts, Dec 13, 2026) ---------- */
+const ABOUT = {
+ mutated: {pitch:"A drum machine and sampler sequencer that keeps changing under your hands. Twelve tracks of up to 64 steps: six clean tracks for drums, and six textured tracks that run their sound through grain, smear and a slot effect. Songs grow by cycles, and MUTATE writes the next cycle for you, a little different each time.",
+  dont:["MUTATE: hold a cycle and press another, and it writes a variation into it. It keeps the strong beats and moves, drops and adds the rest. Press again for a new roll.",
+   "Cycles: a song is a chain of cycles you can edit one at a time, skip, copy and delete.",
+   "Kits: loads whole MPC kits from your kits folder, previews a kit before loading, and fills T1 to T6 with random kicks, snares and hats in one press.",
+   "Slices at every hit: SLCS at its top cuts a sample at each drum hit, so one loop becomes up to 64 sounds.",
+   "Knob recording: every knob gets its own lane that loops at the track's length, so a track can be built up one movement at a time, and only on chosen steps if you like.",
+   "TEMP: hold it, change anything, let go, and everything snaps back. Keep the version you liked as a new song.",
+   "Whole page moves: one knob shifts every track on a page at once, each from its own setting.",
+   "Polymeter: tracks of different lengths drift against each other; each can run forward, backward, ping pong or random, and steps can sit early or late.",
+   "Sixteen song slots that switch at the next bar while playing.",
+   "SENDS and LFOS pages drive TouchDesigner visuals."]},
+ cb: {pitch:"A feedback instrument built like a patch bay. Four loops, each with a strip of boxes (filter, delay, smear, grain, distortion and a slot effect) that you cable together on the grid, inside a strip or across strips. Close a circle and the sound feeds back on itself, grows and keeps changing while you steer it.",
+  dont:["Cables are grid presses: hold one key, tap another. Any box can feed any other, on any strip, or itself.",
+   "The slot effect on each strip swaps between freezer, stutter, shimmer and resonator without losing its cables.",
+   "FDBK tames every feedback cable in a strip at once, and LAP TIME decides whether circles ring like strings or make long evolving echoes.",
+   "Panic drains every box in two and a half seconds and leaves the patch plugged in.",
+   "Patterns record cables too, so a pattern can rewire the network as it plays, and put back what it changed each pass.",
+   "The resonator rings six tuned strings in a key you choose.",
+   "Loops play continuous or triggered, transposed by fifths and octaves like tape.",
+   "SENDS and LFOS pages drive TouchDesigner visuals."]},
+ fractured: {pitch:"A loop instrument that remembers everything it plays and breaks it apart. Four loops played from a scale keyboard on the grid, each as tape and grains blended together. Everything you play is recorded into a listening loop, and the mutators pull fragments back out of it: reversed, stuttered, erased, moved.",
+  dont:["MUTATE works on everything at once: it plays the whole listening loop back in pieces, not one loop at a time. Higher up it starts erasing and moving pieces of the loop itself.",
+   "The listening loop can be frozen, cleared, undone (about four seconds back, again for further) and saved as a WAV.",
+   "KEEP sets how much survives each pass, so old material fades away by itself.",
+   "Tape and grains on every loop: tape changes pitch and speed together, grains keep pitch while crawling.",
+   "SUBVERT turns loudness inside out; REFLECT fades in a short repeating player from the start point.",
+   "Velocity is a column of keys, and every note keeps it, in patterns too.",
+   "Patterns transpose within the scale when the key changes.",
+   "SENDS and LFOS pages drive TouchDesigner visuals."]},
+ still: {pitch:"A granular instrument for stretching sound until it stands still. Six sounds, one per grid row, each with its own settings on the E16. Touch a key and the voice sounds from that point and crawls on as slowly as you want, up to frozen.",
+  dont:["Travel: hold one key and press a second in the same row, and the voice drifts between them and back, over a quarter second up to two minutes. Double tap the second key to keep it going hands free.",
+   "Spray: hold the voice's select key and a key in its row, and grains scatter that far out either way. REACH pulls grains from neighboring rows, and patterns are the main way to play it.",
+   "Stretch to 1000 times, and freeze with a push.",
+   "LOOM is built in: it renders part of a sound as a new, massively stretched file in the background, which you can audition and keep.",
+   "LIFT brings up quiet tails toward the loudest part of the sound.",
+   "TEMP: change anything, let go, it snaps back.",
+   "Sixteen patterns of what your hands did, grid and E16 both.",
+   "SENDS and LFOS pages drive TouchDesigner visuals."]},
+ bmutated: {pitch:"Mutated in your pocket. Eight tracks of up to 64 steps on the Brick's screen, with a 4 by 4 pad of settings under them, cycles and MUTATE, and the live punch effects on the right stick.",
+  dont:["Step locks: switch the pad to STEP and any value set there belongs to that step only.",
+   "R1 shows the pad's second values, such as DIR under LENGTH and REVERB under DELAY.",
+   "Cycle view with MUTATE, copy, skip and delete, as on the norns.",
+   "Live punch: sixteen effects (ROLL to GRAIN REV) played by tilting the right stick, stackable, on the mix or one track.",
+   "Patterns can be printed into the steps as locks.",
+   "Kits, random sounds by kind, and a mixer with VOLUME up to twice as loud.",
+   "No LFOs, SENDS or TouchDesigner yet."]},
+ bstill: {pitch:"Still on the Brick. Three voices, each with a left and a right window over its sound. Each stick moves a window (where and how wide), and the shoulders play them, so a sound can be held, scanned and frozen with two thumbs.",
+  dont:["Travel between the two windows: the playhead lingers in each and crosses the gap in TIME.",
+   "Every window has its own sixteen settings and sound chain.",
+   "Sixteen LFOs with twelve shapes, MARKOV and CHAOS among them, linked in the MATRIX.",
+   "VISUALS draws a string across a circle for every LFO link, moving with the sound.",
+   "Live punch on R3, and patterns at four speeds.",
+   "Songs keep everything, links to TouchDesigner included.",
+   "SENDS drives TouchDesigner visuals."]},
+ bfractured: {pitch:"Fractured on the Brick, without a keyboard. Four tracks on X, A, Y and B: hold to play, tap twice to keep playing. PITCH steps each one by fifths and octaves, and everything they play falls into the listening loop for the mutators to break apart.",
+  dont:["L1 undoes the listening loop, R1 freezes it; START clears it, held saves it as a WAV.",
+   "MUTATE, REVERB and DELAY are smooth 0 to 100 settings on the pad.",
+   "PUNCH PLACE: punch after the loop (clean) or before it, so the mutators chop up your punches later.",
+   "TILT keeps low pitched tracks from getting buried.",
+   "Sixteen LFOs, the MATRIX, VISUALS and songs, as in Still.",
+   "SENDS drives TouchDesigner visuals."]},
+ bcb: {pitch:"Circuit Breaker on the Brick. Two screens: CONNECT shows all four tracks as rows of boxes with their cables, and TRACK holds one track's twenty five settings. X, A, Y and B play on both, so every change is heard as it is made.",
+  dont:["R1 then R1 makes a cable, or picks one that is there; the right stick sets its level; hold R1 to unplug.",
+   "Feedback circles are drawn thicker with dots running round them, so the patch reads at a glance.",
+   "A new song starts with every track straight to OUT, ready to play.",
+   "FEEDBACK starts low (0.25), since a circle at full builds up fast.",
+   "START is panic: every box drains, cables stay.",
+   "Live punch, patterns at four speeds, LFOs and songs that keep every cable.",
+   "SENDS drives TouchDesigner visuals."]},
+ td: {pitch:"The visual side of the instruments. TouchDesigner on the Mac shows one visual at a time, and any of the apps can move it. Nothing moves until you link something, and all linking happens on the instrument in your hands.",
+  dont:["Instruments find the Mac by themselves (broadcast), at home or on a hotspot.",
+   "Links are saved per visual, so each visual remembers how it was played.",
+   "LIVE lets the instruments drive; MANUAL lets you explore by hand with the E16 on the Mac.",
+   "DEVICES and LINKS on screen show who is connected and what is linked.",
+   "Five visuals so far: Terrain, Accretion, Cambium, Columns and Colony."]}
+};
+function drawAbout(){
+  const apps = (state.app ? [state.app] : dorder()).filter(a => ABOUT[a]);
+  $("sheet").innerHTML = '<div class="about">' + apps.map(a => '<section class="frame sec abox" style="--sc:' + ACC[a] + '"><i class="c1"></i><i class="c2"></i><div class="sec-h"><h3>' + esc(APPS[a].name) + "</h3><span>" + esc(CODE[a] || "") + '</span></div><p class="pitch">' + esc(ABOUT[a].pitch) + '</p><p class="dlbl">Don\'t miss</p><ul class="dont">' + ABOUT[a].dont.map(d => "<li>" + esc(d) + "</li>").join("") + "</ul></section>").join("") + "</div>";
+  $("stitle").textContent = (state.app ? APPS[state.app].name + ": overview" : "Overviews: all apps") + " · " + DEVICES[state.device].name;
+  $("scount").textContent = "";
+  $("skey").hidden = true;
+}
+
 function setHash(){
-  const base = state.app || (state.device === "brick" ? "brick" : "");
-  const h = base + (state.view === "board" ? (base ? "-full" : "full") : "");
+  const base = state.app || (state.device !== "norns" ? state.device : "");
+  const h = base + (state.view === "board" ? (base ? "-full" : "full") : state.view === "about" ? (base ? "-about" : "about") : "");
   try { history.replaceState(null, "", h ? "#" + h : location.pathname); } catch (err) {}
   try { localStorage.setItem("norns-manual-view", state.view); localStorage.setItem("sonic-manual-device", state.device); } catch (err) {}
 }
@@ -1546,7 +1636,7 @@ function renderAll(){
     : TRIES[state.device].map(t => '<button type="button">' + esc(t) + "</button>").join("");
   $("q").placeholder = "search: " + TRIES[state.device][0];
   $("chips").innerHTML = [["", "All apps"], ...dorder().map(k => [k, APPS[k].name])].map(([k,n]) => '<button type="button" data-app="' + k + '" aria-pressed="' + ((state.app || "") === k) + '" style="--c:' + (k ? ACC[k] : "var(--amber)") + '">' + esc(n) + "</button>").join("");
-  const sheet = state.view === "sheet";
+  const sheet = state.view !== "board";
   $("views").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.view));
   $("sheetwrap").hidden = !sheet; $("anscol").hidden = sheet;
   $("boardwrap").hidden = !a || sheet || (APPS[a].td && !Object.keys(E16[a]).length);
@@ -1558,7 +1648,8 @@ function renderAll(){
     if (brick && $("insp").parentElement !== $("inspcol")) $("inspcol").appendChild($("insp"));
     if (!brick && $("insp").parentElement === $("inspcol")) document.querySelector(".board").appendChild($("insp")); }
   $("src").textContent = a ? APPS[a].src : dorder().map(k => APPS[k].src).join(" ");
-  if (sheet){ drawSheet(); return; }
+  $("skey").hidden = false;
+  if (sheet){ if (state.view === "about") drawAbout(); else drawSheet(); return; }
   if (a){ if (!E16[a][state.layer]) state.layer = Object.keys(E16[a])[0]; drawBoard(); }
   render();
 }
@@ -1655,14 +1746,14 @@ $("insp").addEventListener("click", ev => { const b = ev.target.closest(".moves 
   if (state.active != null && (g.top < top || g.bottom > innerHeight)) $("grid").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); });
 $("results").addEventListener("click", ev => { const b = ev.target.closest(".row"); if (!b) return; state.pick = null; choose(ENTRIES[+b.dataset.id], true); });
 document.addEventListener("keydown", ev => { if (ev.key === "/" && document.activeElement !== $("q")){ ev.preventDefault(); $("q").focus(); } });
-function fromHash(){ const h = location.hash.replace("#",""), full = /(^|-)full$/.test(h), a = h.replace(/-?full$/, ""); return {app: APPS[a] ? a : null, dev: APPS[a] ? APPS[a].device : DEVICES[a] ? a : null, view: h ? (full ? "board" : "sheet") : null}; }
+function fromHash(){ const h = location.hash.replace("#",""), full = /(^|-)full$/.test(h), about = /(^|-)about$/.test(h), a = h.replace(/-?(full|about)$/, ""); return {app: APPS[a] ? a : null, dev: APPS[a] ? APPS[a].device : DEVICES[a] ? a : null, view: h ? (full ? "board" : about ? "about" : "sheet") : null}; }
 window.addEventListener("hashchange", () => { const h = fromHash(); if (h.app !== state.app || (h.dev && h.dev !== state.device) || (h.view && h.view !== state.view)){ state.view = h.view || "sheet"; if (h.dev) state.device = h.dev; setApp(h.app); } });
 
 const hs = fromHash();
 let start = hs.app;
 state.view = hs.view || "sheet";
 if (hs.dev) state.device = hs.dev;
-if (!location.hash){ try { const d = localStorage.getItem("sonic-manual-device"); if (DEVICES[d]) state.device = d; const s = localStorage.getItem("norns-manual-app"); if (APPS[s] && APPS[s].device === state.device) start = s; const v = localStorage.getItem("norns-manual-view"); if (v === "board" || v === "sheet") state.view = v; } catch (err) {} }
+if (!location.hash){ try { const d = localStorage.getItem("sonic-manual-device"); if (DEVICES[d]) state.device = d; const s = localStorage.getItem("norns-manual-app"); if (APPS[s] && APPS[s].device === state.device) start = s; const v = localStorage.getItem("norns-manual-view"); if (v === "board" || v === "sheet" || v === "about") state.view = v; } catch (err) {} }
 state.app = start; state.layer = start ? Object.keys(E16[start])[0] : null;
 const setTop = () => document.documentElement.style.setProperty("--bartop", ($("bar").offsetHeight + 12) + "px");
 new ResizeObserver(setTop).observe($("bar"));
